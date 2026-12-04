@@ -102,6 +102,7 @@ function renderLogin() {
     <ul class="rules card" style="margin-top:14px">
       <li>순서는 자유예요. 위쪽 장소 버튼을 눌러 원하는 곳부터 시작하세요.</li>
       <li>이곳은 많은 분이 고통받고 목숨을 잃은 곳이에요. 큰 소리, 뛰기, 장난스러운 사진은 삼가요.</li>
+      <li>인증샷은 장소만 찍어도 되고, 내 얼굴이 나와도 괜찮아요. 다만 장난스러운 사진이 아니라 엄숙한 마음으로 찍어요.</li>
       <li>다른 관람객의 얼굴이 크게 나오지 않게 찍어 주세요.</li>
     </ul>`;
   $("#loginForm").addEventListener("submit", (e) => {
@@ -227,7 +228,7 @@ function vQuiz(s, rt) {
   const last = rt.qi === s.quiz.length - 1;
   view.innerHTML = `${stepBar("quiz")}${head(s)}
     <div class="card">
-      <div class="q-num">퀴즈 ${rt.qi + 1} / ${s.quiz.length}</div>
+      <div class="q-num">${s.quiz.length > 1 ? `퀴즈 ${rt.qi + 1} / ${s.quiz.length}` : "퀴즈"}</div>
       <div class="q-text">${esc(q.q)}</div>
       <div class="opts">${q.options.map((o, i) => {
         const cls = rt.qSolved && i === q.answer ? "right" : rt.qWrong.includes(i) ? "wrong" : "";
@@ -257,6 +258,14 @@ function vMission(s, rt) {
       <h2>${esc(m.title)}</h2>
       <p style="margin:0">${esc(m.text)}</p>
       <p class="small muted" style="margin:6px 0 0">${esc(m.tip)}</p>
+      <div class="photo-rule${s.solemn ? " strong" : ""}">
+        <b>인증샷 안내</b>
+        <ul>
+          <li>장소만 찍어도 충분해요. ${s.solemn ? "이곳에서는 얼굴 없이 장소만 찍어 주세요." : "내 얼굴은 나와도 되고, 안 나와도 괜찮아요."}</li>
+          <li>이곳은 실제로 많은 분들이 고통받은 곳이에요. 웃긴 표정, 브이(V) 포즈, 장난스러운 사진 대신 엄숙한 마음으로 찍어 주세요.</li>
+          <li>다른 관람객의 얼굴이 크게 나오지 않게 해 주세요.</li>
+        </ul>
+      </div>
       <label class="pick">
         <input type="file" accept="image/*" id="photoIn">
         ${rt.photo
@@ -323,7 +332,7 @@ function vDone(s, rt) {
       <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
       ${rec.thumb ? `<img class="done-photo" src="${rec.thumb}" alt="내 인증샷">` : ""}
       <div class="my-letter">${esc(rec.msg || "")}</div>
-      <p class="small muted">퀴즈 첫 시도 정답 ${rec.score ?? 0} / ${rec.total ?? s.quiz.length}</p>
+      <p class="small muted">퀴즈 ${(rec.score ?? 0) >= (rec.total ?? 1) ? "한 번에 정답!" : "다시 도전해서 정답!"}</p>
       <div class="btns">
         <button class="btn" type="button" data-go="">다른 장소 고르기</button>
         ${doneCount() >= C.SUCCESS_COUNT ? `<button class="btn ghost" type="button" data-go="result">나의 기록증 보기</button>` : ""}

@@ -196,3 +196,8 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .level{display:inline-block;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:22px;padding:6px 18px;border-radius:999px;background:var(--brick);color:#fff}
 .level.perfect{background:var(--seal)}
 .level.none{background:var(--line);color:var(--mute)}
+
+.photo-rule{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--paper2);border:1px solid var(--line);font-size:14px}
+.photo-rule b{display:block;color:#e08a76;margin-bottom:4px}
+.photo-rule ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.photo-rule.strong{border-color:#7a2a1f;background:#2b1512}
