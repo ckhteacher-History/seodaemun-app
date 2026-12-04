@@ -1,0 +1,424 @@
+/* 서대문형무소에서 만난 사람들 — 앱 로직 */
+{
+const C = window.APP_CONFIG;
+const S = window.SCENARIOS;
+const KEY = "sdm_state_v1";
+const QKEY = "sdm_queue_v1";
+const DEMO = !C.GAS_URL;
+const $ = (s, r = document) => r.querySelector(s);
+const view = $("#view");
+
+/* ---------- 저장 ---------- */
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+let state = read(KEY, { student: null, stations: {} });
+let queue = read(QKEY, []);
+const saveState = () => write(KEY, state);
+const saveQueue = () => {
+  if (!write(QKEY, queue)) toast("휴대폰 저장 공간이 부족해요. 전송이 끝날 때까지 이 화면을 닫지 마세요.");
+};
+const runtime = {};   // 장소별 진행 중 상태 (다른 장소에 다녀와도 유지)
+
+/* ---------- 도우미 ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nameOf = () => state.student ? state.student.name : "";
+const fill = (t) => esc(t).replaceAll("{name}", esc(nameOf()));
+const byId = (id) => S.find((s) => s.id === id);
+const doneCount = () => S.filter((s) => state.stations[s.id]?.done).length;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const nowText = () => { const d = new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+const sealText = (s) => s.place.length > 3 ? s.place.slice(0, 2) + "<br>" + s.place.slice(2) : s.place;
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function ask(title, text, yes) {
+  const m = $("#modal"); $("#modalTitle").textContent = title; $("#modalText").textContent = text;
+  m.hidden = false;
+  const close = () => { m.hidden = true; $("#modalYes").onclick = $("#modalNo").onclick = null; };
+  $("#modalNo").onclick = close;
+  $("#modalYes").onclick = () => { close(); yes(); };
+}
+
+const SIL = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="19" fill="currentColor"/><path d="M14 100c0-22 16-38 36-38s36 16 36 38z" fill="currentColor"/></svg>`;
+const CAM = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5"/></svg>`;
+function slot(src, label) {
+  return src
+    ? `<div class="ph"><img src="${esc(src)}" alt="${esc(label)}"></div>`
+    : `<div class="ph">${SIL}<span class="ph-lab">${esc(label)}</span></div>`;
+}
+
+/* ---------- 라우팅 ---------- */
+function go(hash) { if (location.hash === "#" + hash || (!hash && !location.hash)) render(); else location.hash = hash; }
+window.addEventListener("hashchange", render);
+
+function render() {
+  const h = location.hash.slice(1);
+  const top = $("#top");
+  $("#credit").textContent = C.CREDIT ? `만든 사람 · ${C.CREDIT}` : "";
+  if (!state.student) { top.hidden = true; $("#resetBtn").hidden = true; renderLogin(); return; }
+  top.hidden = false; $("#resetBtn").hidden = false;
+  $("#meName").textContent = `${state.student.cls}반 ${state.student.num}번 ${state.student.name}`;
+  $("#meDone").textContent = doneCount();
+  renderMap(h);
+  if (h === "result") renderResult();
+  else if (byId(h)) renderStation(byId(h));
+  else renderHome();
+  window.scrollTo(0, 0);
+}
+
+function renderMap(active) {
+  const bar = $("#mapBar");
+  bar.innerHTML = S.map((s) => {
+    const cls = ["chip", s.id === active ? "on" : "", state.stations[s.id]?.done ? "done" : ""].join(" ");
+    return `<button type="button" class="${cls}" data-go="${s.id}" ${s.id === active ? 'aria-current="page"' : ""}>${esc(s.place)}</button>`;
+  }).join("");
+  const on = bar.querySelector(".on");
+  if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+/* ---------- 시작 화면 ---------- */
+function renderLogin() {
+  const opts = Array.from({ length: C.CLASS_COUNT }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join("");
+  view.innerHTML = `
+    <section class="hero">
+      <h1>서대문형무소에서<br>만난 사람들</h1>
+      <p>이곳을 거쳐 간 독립운동가들이 여러분에게 말을 걸어요. 장소를 골라 그들을 만나고, 퀴즈를 풀고, 인증샷과 한마디를 남겨 주세요.</p>
+    </section>
+    <div class="goal">
+      <div><b>${C.SUCCESS_COUNT}곳 이상</b><span class="small muted">미션 성공</span></div>
+      <div><b>${S.length}곳 모두</b><span class="small muted">퍼펙트</span></div>
+    </div>
+    <form class="card form" id="loginForm" style="margin-top:14px" novalidate>
+      <div class="row2">
+        <label>반<select id="fCls" required><option value="">선택</option>${opts}</select></label>
+        <label>번호<input id="fNum" type="number" inputmode="numeric" min="1" max="40" required placeholder="예: 12"></label>
+      </div>
+      <label>이름<input id="fName" type="text" maxlength="10" autocomplete="off" required placeholder="이름을 입력하세요"></label>
+      <button class="btn" type="submit">시작하기</button>
+    </form>
+    <ul class="rules card" style="margin-top:14px">
+      <li>순서는 자유예요. 위쪽 장소 버튼을 눌러 원하는 곳부터 시작하세요.</li>
+      <li>이곳은 많은 분이 고통받고 목숨을 잃은 곳이에요. 큰 소리, 뛰기, 장난스러운 사진은 삼가요.</li>
+      <li>다른 관람객의 얼굴이 크게 나오지 않게 찍어 주세요.</li>
+    </ul>`;
+  $("#loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const cls = $("#fCls").value, num = parseInt($("#fNum").value, 10), name = $("#fName").value.trim();
+    if (!cls || !num || num < 1 || num > 40 || !name) { toast("반, 번호, 이름을 모두 정확히 입력해 주세요."); return; }
+    ask("이대로 시작할까요?", `${C.GRADE}학년 ${cls}반 ${num}번 ${name}`, () => {
+      state.student = { cls: Number(cls), num, name };
+      saveState(); go("");
+    });
+  });
+}
+
+/* ---------- 홈 ---------- */
+function renderHome() {
+  const n = doneCount();
+  const pend = queue.length;
+  const msg = n >= S.length ? "퍼펙트! 모든 분을 만났어요." : n >= C.SUCCESS_COUNT ? `미션 성공! ${S.length - n}곳 더 가면 퍼펙트예요.` : `${C.SUCCESS_COUNT - n}곳 더 완료하면 미션 성공이에요.`;
+  view.innerHTML = `
+    ${DEMO ? `<div class="demo">테스트 모드예요. 서버 주소가 없어서 기록과 사진이 이 휴대폰에만 남아요.</div>` : ""}
+    <div class="home-head">
+      <div><p class="small muted" style="margin:0">${esc(nameOf())} 학생의 기록</p><h1>${msg}</h1></div>
+    </div>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${S.length}" aria-valuenow="${n}"><i style="width:${(n / S.length) * 100}%"></i></div>
+    <div class="meter-legend"><span>${n}/${S.length}곳</span><span>성공 ${C.SUCCESS_COUNT}곳 · 퍼펙트 ${S.length}곳</span></div>
+    ${pend ? `<div class="pending"><span>아직 전송되지 않은 기록이 ${pend}개 있어요.</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
+    <div class="grid">
+      ${S.map((s, i) => {
+        const d = state.stations[s.id]?.done;
+        return `<button type="button" class="tile ${d ? "done" : ""}" data-go="${s.id}">
+          <span class="num">${i + 1}</span>
+          <span class="pl">${esc(s.place)}</span>
+          <span class="pe">${esc(s.person)}</span>
+          ${d ? `<span class="seal">${sealText(s)}</span>` : ""}
+        </button>`;
+      }).join("")}
+    </div>
+    <button class="btn ghost" type="button" data-go="result" style="margin-top:14px">나의 기록증 보기</button>`;
+  const r = $("#retryBtn"); if (r) r.onclick = () => flush(true);
+}
+
+/* ---------- 장소 ---------- */
+const STEP_NAMES = ["만남", "퀴즈", "인증샷", "한마디"];
+const STEP_INDEX = { intro: 0, talk: 0, quiz: 1, mission: 2, letter: 3, done: 4 };
+
+function rtOf(s) {
+  if (!runtime[s.id]) runtime[s.id] = { step: state.stations[s.id]?.done ? "done" : "intro", dlg: 0, log: [], qi: 0, qWrong: [], qSolved: false, firstRight: 0, photo: null, msg: "", fresh: false };
+  return runtime[s.id];
+}
+function stepBar(step) {
+  const k = STEP_INDEX[step];
+  return `<div class="steps">${STEP_NAMES.map((_, i) => `<span class="${i < k || (i === k && step !== "intro") ? "on" : ""}"></span>`).join("")}</div>
+  <div class="steps-lab">${STEP_NAMES.map((n, i) => `<span class="${i === k ? "on" : ""}">${n}</span>`).join("")}</div>`;
+}
+function head(s) {
+  return `<div class="place-h"><h1>${esc(s.place)}</h1><span class="small muted">${esc(s.placeSub)}</span></div>`;
+}
+
+function renderStation(s) {
+  const rt = rtOf(s);
+  const fn = { intro: vIntro, talk: vTalk, quiz: vQuiz, mission: vMission, letter: vLetter, done: vDone }[rt.step];
+  fn(s, rt);
+}
+function setStep(s, rt, step) { rt.step = step; renderStation(s); window.scrollTo(0, 0); }
+
+function vIntro(s, rt) {
+  view.innerHTML = `${stepBar("intro")}${head(s)}
+    <div class="person">
+      ${slot(s.photo, "실제 사진")}
+      <div>
+        <span class="badge ${s.real ? "real" : "fic"}">${s.real ? "실존 인물" : "기록을 바탕으로 만든 가상 인물"}</span>
+        <h2 style="margin-top:6px">${esc(s.person)}</h2>
+        <p class="muted">${esc(s.personSub)}</p>
+        <p class="muted small">${esc(s.years)}</p>
+      </div>
+    </div>
+    <p class="intro-text">${esc(s.intro)}</p>
+    ${s.solemn ? `<button class="btn ghost silence" type="button" id="silBtn">10초 동안 묵념하기</button>` : ""}
+    <button class="btn" type="button" id="meetBtn">${esc(s.person)} 만나기</button>`;
+  $("#meetBtn").onclick = () => setStep(s, rt, "talk");
+  rt.newFrom = rt.log.length;
+  const sb = $("#silBtn");
+  if (sb) sb.onclick = () => {
+    let t = 10; sb.disabled = true; sb.textContent = `묵념 중… ${t}`;
+    const iv = setInterval(() => { t--; sb.textContent = t > 0 ? `묵념 중… ${t}` : "묵념을 마쳤어요"; if (t <= 0) clearInterval(iv); }, 1000);
+  };
+}
+
+function vTalk(s, rt) {
+  const d = s.dialogue;
+  if (!rt.log.length) { rt.newFrom = 0; pushSay(s, rt); }
+  const next = d[rt.dlg];
+  let ctl;
+  if (!next) ctl = `<button class="btn" type="button" id="toQuiz">퀴즈 풀러 가기</button>`;
+  else if (next.say) ctl = `<button class="btn" type="button" id="nextBtn">다음</button>`;
+  else ctl = next.choices.map((c, i) => `<button class="choice" type="button" data-c="${i}">${fill(c.q)}</button>`).join("");
+  view.innerHTML = `${stepBar("talk")}${head(s)}
+    <div class="stage">
+      ${slot(s.portrait, "일러스트")}
+      <div class="chat" id="chat">${rt.log.map((m, i) => { const nw = i >= (rt.newFrom ?? 0) ? " new" : ""; return m.me
+        ? `<div class="msg me${nw}">${fill(m.t)}</div>`
+        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t)}</div>`; }).join("")}</div>
+    </div>
+    <div class="chat-ctl">${ctl}</div>
+    <p class="recon">${s.real ? "대화는 역사 기록을 바탕으로 재구성했어요." : "기록을 바탕으로 만든 가상 인물과의 대화예요."}</p>`;
+  const last = view.querySelector(".msg:last-child");
+  if (last && rt.log.length > 1) last.scrollIntoView({ block: "center" });
+  const nb = $("#nextBtn"); if (nb) nb.onclick = () => { rt.newFrom = rt.log.length; pushSay(s, rt); vTalk(s, rt); };
+  view.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+    const c = next.choices[+b.dataset.c];
+    rt.newFrom = rt.log.length; rt.log.push({ me: true, t: c.q }, { t: c.a }); rt.dlg++;
+    vTalk(s, rt);
+  });
+  const tq = $("#toQuiz"); if (tq) tq.onclick = () => setStep(s, rt, "quiz");
+}
+function pushSay(s, rt) {
+  const it = s.dialogue[rt.dlg];
+  if (it && it.say) { rt.log.push({ t: it.say }); rt.dlg++; }
+}
+
+function vQuiz(s, rt) {
+  const q = s.quiz[rt.qi];
+  const last = rt.qi === s.quiz.length - 1;
+  view.innerHTML = `${stepBar("quiz")}${head(s)}
+    <div class="card">
+      <div class="q-num">퀴즈 ${rt.qi + 1} / ${s.quiz.length}</div>
+      <div class="q-text">${esc(q.q)}</div>
+      <div class="opts">${q.options.map((o, i) => {
+        const cls = rt.qSolved && i === q.answer ? "right" : rt.qWrong.includes(i) ? "wrong" : "";
+        return `<button type="button" class="opt ${cls}" data-o="${i}" ${rt.qSolved || rt.qWrong.includes(i) ? "disabled" : ""}><i>${i + 1}</i><span>${esc(o)}</span></button>`;
+      }).join("")}</div>
+      ${rt.qSolved ? `<div class="explain">${esc(q.explain)}</div>` : ""}
+    </div>
+    ${rt.qSolved ? `<button class="btn" type="button" id="qNext" style="margin-top:14px">${last ? "인증샷 미션으로" : "다음 문제"}</button>` : ""}`;
+  view.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
+    const i = +b.dataset.o;
+    if (i === q.answer) { if (!rt.qWrong.length) rt.firstRight++; rt.qSolved = true; }
+    else { rt.qWrong.push(i); toast("다시 골라 보세요."); }
+    vQuiz(s, rt);
+  });
+  const n = $("#qNext");
+  if (n) n.onclick = () => {
+    rt.qWrong = []; rt.qSolved = false;
+    if (last) setStep(s, rt, "mission"); else { rt.qi++; vQuiz(s, rt); }
+  };
+}
+
+function vMission(s, rt) {
+  const m = s.mission;
+  view.innerHTML = `${stepBar("mission")}${head(s)}
+    <div class="card mission">
+      <span class="small muted">현장 미션</span>
+      <h2>${esc(m.title)}</h2>
+      <p style="margin:0">${esc(m.text)}</p>
+      <p class="small muted" style="margin:6px 0 0">${esc(m.tip)}</p>
+      <label class="pick">
+        <input type="file" accept="image/*" id="photoIn">
+        ${rt.photo
+          ? `<div class="ph"><img src="${rt.photo.data}" alt="내가 찍은 인증샷"></div>`
+          : `<div class="ph">${CAM}<span class="ph-lab">눌러서 사진 찍기 · 고르기</span></div>`}
+      </label>
+      ${rt.photo ? `<p class="small muted" style="text-align:center;margin:8px 0 0">사진을 다시 누르면 바꿀 수 있어요.</p>` : ""}
+    </div>
+    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${rt.photo ? "" : "disabled"}>한마디 쓰러 가기</button>`;
+  $("#photoIn").onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { toast("사진을 준비하고 있어요…"); rt.photo = await compress(f); $("#toast").classList.remove("show"); vMission(s, rt); }
+    catch (err) { toast("이 사진은 열 수 없어요. 카메라로 다시 찍어 주세요."); }
+  };
+  $("#mNext").onclick = () => setStep(s, rt, "letter");
+}
+
+function vLetter(s, rt) {
+  view.innerHTML = `${stepBar("letter")}${head(s)}
+    <div class="card">
+      <div class="letter-to">${esc(s.messageTo)}</div>
+      <textarea id="msgIn" maxlength="${C.MESSAGE_MAX}" placeholder="오늘 ${esc(s.person)}을(를) 만나고 하고 싶은 말을 써 보세요.">${esc(rt.msg)}</textarea>
+      <div class="count"><span id="cnt">0</span> / ${C.MESSAGE_MAX}자 (최소 ${C.MESSAGE_MIN}자)</div>
+    </div>
+    <button class="btn" type="button" id="sendBtn" style="margin-top:14px">제출하고 도장 받기</button>`;
+  const ta = $("#msgIn"), cnt = $("#cnt"), btn = $("#sendBtn");
+  const upd = () => { rt.msg = ta.value; const n = ta.value.trim().length; cnt.textContent = n; btn.disabled = n < C.MESSAGE_MIN; };
+  ta.oninput = upd; upd();
+  btn.onclick = () => submit(s, rt);
+}
+
+function submit(s, rt) {
+  const st = state.student;
+  const item = {
+    id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name,
+    stationId: s.id, place: s.place, person: s.person,
+    score: rt.firstRight, total: s.quiz.length,
+    message: rt.msg.trim(), image: rt.photo.data.split(",")[1], mime: "image/jpeg",
+    clientTime: nowText()
+  };
+  const before = doneCount();
+  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photo.thumb, sent: DEMO, at: item.clientTime, qid: item.id };
+  saveState();
+  if (!DEMO) { queue.push(item); saveQueue(); }
+  rt.fresh = true; rt.milestone = milestoneText(before, doneCount());
+  setStep(s, rt, "done");
+  $("#meDone").textContent = doneCount();
+  if (!DEMO) flush(true);
+}
+function milestoneText(a, b) {
+  if (a < S.length && b >= S.length) return "퍼펙트! 여덟 분을 모두 만났어요.";
+  if (a < C.SUCCESS_COUNT && b >= C.SUCCESS_COUNT) return `${C.SUCCESS_COUNT}곳 달성! 미션 성공이에요.`;
+  return "";
+}
+
+function vDone(s, rt) {
+  const rec = state.stations[s.id] || {};
+  const sent = rec.sent;
+  view.innerHTML = `${head(s)}
+    <div class="card finish">
+      <span class="seal big ${rt.fresh ? "stamp" : ""}">${sealText(s)}</span>
+      <blockquote><b>${esc(s.person)}</b>${fill(s.farewell)}</blockquote>
+      ${rt.milestone ? `<p class="level ${doneCount() >= S.length ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
+      <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
+      ${rec.thumb ? `<img class="done-photo" src="${rec.thumb}" alt="내 인증샷">` : ""}
+      <div class="my-letter">${esc(rec.msg || "")}</div>
+      <p class="small muted">퀴즈 첫 시도 정답 ${rec.score ?? 0} / ${rec.total ?? s.quiz.length}</p>
+      <div class="btns">
+        <button class="btn" type="button" data-go="">다른 장소 고르기</button>
+        ${doneCount() >= C.SUCCESS_COUNT ? `<button class="btn ghost" type="button" data-go="result">나의 기록증 보기</button>` : ""}
+      </div>
+    </div>`;
+  rt.fresh = false; rt.milestone = "";
+}
+
+/* ---------- 결과 ---------- */
+function renderResult() {
+  const n = doneCount();
+  const lv = n >= S.length ? ["perfect", "퍼펙트"] : n >= C.SUCCESS_COUNT ? ["", "미션 성공"] : ["none", `${C.SUCCESS_COUNT - n}곳 남았어요`];
+  const st = state.student;
+  view.innerHTML = `
+    <div class="cert">
+      <span class="small muted">서대문형무소 현장체험학습 기록증</span>
+      <h1>서대문형무소에서<br>만난 사람들</h1>
+      <span class="level ${lv[0]}">${lv[1]}</span>
+      <p class="who">${C.GRADE}학년 ${st.cls}반 ${st.num}번 ${esc(st.name)}</p>
+      <div class="cert-seals">${S.map((s) => `<span class="seal ${state.stations[s.id]?.done ? "" : "off"}" title="${esc(s.place)}">${sealText(s)}</span>`).join("")}</div>
+      <p style="margin:0">${n}곳에서 ${n}분의 이야기를 들었습니다.</p>
+      <p class="small muted">${esc(nowText().slice(0, 10))}</p>
+    </div>
+    <p class="small muted" style="text-align:center">이 화면을 캡처해 두어도 좋아요.</p>
+    <button class="btn" type="button" data-go="">장소 목록으로</button>`;
+}
+
+/* ---------- 사진 압축 ---------- */
+function compress(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const draw = (max, q) => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        return cv.toDataURL("image/jpeg", q);
+      };
+      const out = { data: draw(C.PHOTO_MAX, C.PHOTO_QUALITY), thumb: draw(360, 0.6) };
+      URL.revokeObjectURL(url); res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
+    img.src = url;
+  });
+}
+
+/* ---------- 전송 (큐 + 재시도) ---------- */
+let flushing = false, retryTimer = null, retryDelay = 8000;
+async function flush(manual) {
+  if (DEMO || flushing || !queue.length) return;
+  flushing = true; clearTimeout(retryTimer);
+  let failed = false;
+  while (queue.length) {
+    const item = queue[0];
+    try {
+      const r = await fetch(C.GAS_URL, { method: "POST", body: JSON.stringify(item) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "server");
+      queue.shift(); saveQueue();
+      const rec = state.stations[item.stationId];
+      if (rec && rec.qid === item.id) { rec.sent = true; saveState(); }
+      const el = $("#sendStatus");
+      if (el && location.hash.slice(1) === item.stationId) { el.textContent = "선생님께 전송 완료!"; el.className = "status ok"; }
+    } catch (e) { failed = true; break; }
+  }
+  flushing = false;
+  if (failed) {
+    if (manual) toast("아직 전송하지 못했어요. 잠시 뒤 자동으로 다시 보낼게요.");
+    retryTimer = setTimeout(() => flush(false), retryDelay);
+    retryDelay = Math.min(retryDelay * 1.6, 60000);
+  } else {
+    retryDelay = 8000;
+    if (manual && location.hash === "") render();
+  }
+}
+window.addEventListener("online", () => flush(false));
+
+/* ---------- 공통 이벤트 ---------- */
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-go]");
+  if (g) go(g.dataset.go);
+});
+$("#goHome").onclick = () => go("");
+$("#goResult").onclick = () => go("result");
+$("#resetBtn").onclick = () => {
+  if (queue.length) { toast("전송되지 않은 기록이 있어서 지금은 바꿀 수 없어요."); return; }
+  ask("학생 정보를 바꿀까요?", "이 휴대폰에 저장된 진행 기록이 모두 지워져요. 이미 선생님께 보낸 기록은 남아 있어요.", () => {
+    state = { student: null, stations: {} }; saveState();
+    Object.keys(runtime).forEach((k) => delete runtime[k]);
+    go("");
+  });
+};
+
+render();
+flush(false);
+}
