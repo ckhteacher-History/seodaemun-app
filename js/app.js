@@ -2,6 +2,8 @@
 {
 const C = window.APP_CONFIG;
 const S = window.SCENARIOS;
+const CORE = S.filter((s) => !s.bonus);
+const BONUS = S.filter((s) => s.bonus);
 const KEY = "sdm_state_v1";
 const QKEY = "sdm_queue_v1";
 const DEMO = !C.GAS_URL;
@@ -24,7 +26,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const nameOf = () => state.student ? state.student.name : "";
 const fill = (t) => esc(t).replaceAll("{name}", esc(nameOf()));
 const byId = (id) => S.find((s) => s.id === id);
-const doneCount = () => S.filter((s) => state.stations[s.id]?.done).length;
+const doneCount = () => CORE.filter((s) => state.stations[s.id]?.done).length;
+const bonusDone = () => BONUS.some((s) => state.stations[s.id]?.done);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const nowText = () => { const d = new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const sealText = (s) => s.place.length > 3 ? s.place.slice(0, 2) + "<br>" + s.place.slice(2) : s.place;
@@ -62,6 +65,7 @@ function render() {
   top.hidden = false; $("#resetBtn").hidden = false;
   $("#meName").textContent = `${state.student.cls}반 ${state.student.num}번 ${state.student.name}`;
   $("#meDone").textContent = doneCount();
+  $("#meTotal").textContent = CORE.length;
   renderMap(h);
   if (h === "result") renderResult();
   else if (byId(h)) renderStation(byId(h));
@@ -72,7 +76,7 @@ function render() {
 function renderMap(active) {
   const bar = $("#mapBar");
   bar.innerHTML = S.map((s) => {
-    const cls = ["chip", s.id === active ? "on" : "", state.stations[s.id]?.done ? "done" : ""].join(" ");
+    const cls = ["chip", s.bonus ? "bonus" : "", s.id === active ? "on" : "", state.stations[s.id]?.done ? "done" : ""].join(" ");
     return `<button type="button" class="${cls}" data-go="${s.id}" ${s.id === active ? 'aria-current="page"' : ""}>${esc(s.place)}</button>`;
   }).join("");
   const on = bar.querySelector(".on");
@@ -89,8 +93,9 @@ function renderLogin() {
     </section>
     <div class="goal">
       <div><b>${C.SUCCESS_COUNT}곳 이상</b><span class="small muted">미션 성공</span></div>
-      <div><b>${S.length}곳 모두</b><span class="small muted">퍼펙트</span></div>
+      <div><b>${CORE.length}곳 모두</b><span class="small muted">퍼펙트</span></div>
     </div>
+    ${BONUS.length ? `<p class="small muted" style="text-align:center;margin:8px 0 0">보너스 장소도 있어요. 성공·퍼펙트 개수와는 별개로 특별 도장을 받을 수 있어요.</p>` : ""}
     <form class="card form" id="loginForm" style="margin-top:14px" novalidate>
       <div class="row2">
         <label>반<select id="fCls" required><option value="">선택</option>${opts}</select></label>
@@ -120,21 +125,21 @@ function renderLogin() {
 function renderHome() {
   const n = doneCount();
   const pend = queue.length;
-  const msg = n >= S.length ? "퍼펙트! 모든 분을 만났어요." : n >= C.SUCCESS_COUNT ? `미션 성공! ${S.length - n}곳 더 가면 퍼펙트예요.` : `${C.SUCCESS_COUNT - n}곳 더 완료하면 미션 성공이에요.`;
+  const msg = n >= CORE.length ? "퍼펙트! 모든 분을 만났어요." : n >= C.SUCCESS_COUNT ? `미션 성공! ${CORE.length - n}곳 더 가면 퍼펙트예요.` : `${C.SUCCESS_COUNT - n}곳 더 완료하면 미션 성공이에요.`;
   view.innerHTML = `
     ${DEMO ? `<div class="demo">테스트 모드예요. 서버 주소가 없어서 기록과 사진이 이 휴대폰에만 남아요.</div>` : ""}
     <div class="home-head">
       <div><p class="small muted" style="margin:0">${esc(nameOf())} 학생의 기록</p><h1>${msg}</h1></div>
     </div>
-    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${S.length}" aria-valuenow="${n}"><i style="width:${(n / S.length) * 100}%"></i></div>
-    <div class="meter-legend"><span>${n}/${S.length}곳</span><span>성공 ${C.SUCCESS_COUNT}곳 · 퍼펙트 ${S.length}곳</span></div>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${CORE.length}" aria-valuenow="${n}"><i style="width:${(n / CORE.length) * 100}%"></i></div>
+    <div class="meter-legend"><span>${n}/${CORE.length}곳</span><span>성공 ${C.SUCCESS_COUNT}곳 · 퍼펙트 ${CORE.length}곳</span></div>
     ${pend ? `<div class="pending"><span>아직 전송되지 않은 기록이 ${pend}개 있어요.</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
     <div class="grid">
       ${S.map((s, i) => {
         const d = state.stations[s.id]?.done;
-        return `<button type="button" class="tile ${d ? "done" : ""}" data-go="${s.id}">
-          <span class="num">${i + 1}</span>
-          <span class="pl">${esc(s.place)}</span>
+        return `<button type="button" class="tile ${d ? "done" : ""} ${s.bonus ? "bonus" : ""}" data-go="${s.id}">
+          <span class="num">${s.bonus ? "보너스 · " + esc(s.placeSub.split(" · ")[0]) : i + 1}</span>
+          <span class="pl">${s.bonus ? "해방 이후의 서대문" : esc(s.place)}</span>
           <span class="pe">${esc(s.person)}</span>
           ${d ? `<span class="seal">${sealText(s)}</span>` : ""}
         </button>`;
@@ -307,16 +312,17 @@ function submit(s, rt) {
     clientTime: nowText()
   };
   const before = doneCount();
+  const wasBonus = !!s.bonus;
   state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photo.thumb, sent: DEMO, at: item.clientTime, qid: item.id };
   saveState();
   if (!DEMO) { queue.push(item); saveQueue(); }
-  rt.fresh = true; rt.milestone = milestoneText(before, doneCount());
+  rt.fresh = true; rt.milestone = wasBonus ? "보너스 도장을 받았어요!" : milestoneText(before, doneCount());
   setStep(s, rt, "done");
   $("#meDone").textContent = doneCount();
   if (!DEMO) flush(true);
 }
 function milestoneText(a, b) {
-  if (a < S.length && b >= S.length) return "퍼펙트! 여덟 분을 모두 만났어요.";
+  if (a < CORE.length && b >= CORE.length) return "퍼펙트! 여덟 분을 모두 만났어요.";
   if (a < C.SUCCESS_COUNT && b >= C.SUCCESS_COUNT) return `${C.SUCCESS_COUNT}곳 달성! 미션 성공이에요.`;
   return "";
 }
@@ -326,9 +332,9 @@ function vDone(s, rt) {
   const sent = rec.sent;
   view.innerHTML = `${head(s)}
     <div class="card finish">
-      <span class="seal big ${rt.fresh ? "stamp" : ""}">${sealText(s)}</span>
+      <span class="seal big ${rt.fresh ? "stamp" : ""}${s.bonus ? " gold" : ""}">${sealText(s)}</span>
       <blockquote><b>${esc(s.person)}</b>${fill(s.farewell)}</blockquote>
-      ${rt.milestone ? `<p class="level ${doneCount() >= S.length ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
+      ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= CORE.length ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
       <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
       ${rec.thumb ? `<img class="done-photo" src="${rec.thumb}" alt="내 인증샷">` : ""}
       <div class="my-letter">${esc(rec.msg || "")}</div>
@@ -344,7 +350,7 @@ function vDone(s, rt) {
 /* ---------- 결과 ---------- */
 function renderResult() {
   const n = doneCount();
-  const lv = n >= S.length ? ["perfect", "퍼펙트"] : n >= C.SUCCESS_COUNT ? ["", "미션 성공"] : ["none", `${C.SUCCESS_COUNT - n}곳 남았어요`];
+  const lv = n >= CORE.length ? ["perfect", "퍼펙트"] : n >= C.SUCCESS_COUNT ? ["", "미션 성공"] : ["none", `${C.SUCCESS_COUNT - n}곳 남았어요`];
   const st = state.student;
   view.innerHTML = `
     <div class="cert">
@@ -352,8 +358,9 @@ function renderResult() {
       <h1>서대문형무소에서<br>만난 사람들</h1>
       <span class="level ${lv[0]}">${lv[1]}</span>
       <p class="who">${C.GRADE}학년 ${st.cls}반 ${st.num}번 ${esc(st.name)}</p>
-      <div class="cert-seals">${S.map((s) => `<span class="seal ${state.stations[s.id]?.done ? "" : "off"}" title="${esc(s.place)}">${sealText(s)}</span>`).join("")}</div>
+      <div class="cert-seals">${CORE.map((s) => `<span class="seal ${state.stations[s.id]?.done ? "" : "off"}" title="${esc(s.place)}">${sealText(s)}</span>`).join("")}</div>
       <p style="margin:0">${n}곳에서 ${n}분의 이야기를 들었습니다.</p>
+      ${bonusDone() ? `<div class="bonus-seal"><span class="seal">보너스</span><span>해방 이후, 민주화운동의 이야기까지 들었습니다.</span></div>` : ""}
       <p class="small muted">${esc(nowText().slice(0, 10))}</p>
     </div>
     <p class="small muted" style="text-align:center">이 화면을 캡처해 두어도 좋아요.</p>

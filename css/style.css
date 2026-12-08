@@ -201,3 +201,14 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .photo-rule b{display:block;color:#e08a76;margin-bottom:4px}
 .photo-rule ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .photo-rule.strong{border-color:#7a2a1f;background:#2b1512}
+
+/* 보너스 */
+.chip.bonus{border-style:dashed;border-color:#c9a24a;color:#e9cf8c}
+.chip.bonus.on{background:#8a6a1c;border-color:#8a6a1c;color:#fff;border-style:solid}
+.tile.bonus{grid-column:1/-1;min-height:96px;border-style:dashed;border-color:#6b5520;background:#1f1a10}
+.tile.bonus .num{color:#e9cf8c}
+.tile.bonus.done{border-style:solid;border-color:#c9a24a;background:#2a2312}
+.bonus-seal{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;font-size:14px;text-align:left}
+.bonus-seal .seal{flex:none;width:56px;height:56px;font-size:12px;border-color:#c9a24a;color:#e9cf8c}
+.tile.bonus .seal,.seal.gold{border-color:#c9a24a;color:#e9cf8c}
+.level.gold{background:#8a6a1c}
