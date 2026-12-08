@@ -225,3 +225,17 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .hero-portrait{margin:12px 0 4px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);aspect-ratio:1;max-height:340px;display:grid}
 .hero-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
 .stage{grid-template-columns:84px minmax(0,1fr)}
+
+/* 시작 시 팝업 */
+.poem-pop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:#000;opacity:0;transition:opacity .9s ease}
+.poem-pop.show{opacity:1}
+.poem-pop[hidden]{display:none}
+.poem-box{width:100%;max-width:440px;max-height:calc(100dvh - 40px);overflow-y:auto;text-align:center;color:#e8e1d9;padding:8px 4px}
+.poem-kicker{margin:0 0 14px;font-size:13px;color:#8f857d;letter-spacing:.02em}
+.poem-box h2{font-size:28px;color:#f1e9e0;margin:0}
+.poem-author{margin:6px 0 22px;color:#c98a78;font-size:15px}
+.poem-text{white-space:pre-line;font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:16px;line-height:1.95;color:#ddd4ca;margin-bottom:22px}
+.poem-text.empty{font-family:inherit;font-weight:400;font-size:14px;color:#8f857d;border:1px dashed #3a3331;border-radius:12px;padding:16px}
+.poem-note{font-size:13px;color:#8f857d;margin:0 0 22px;line-height:1.6}
+.poem-pop.show .poem-box{animation:poemIn 1.4s ease both}
+@keyframes poemIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

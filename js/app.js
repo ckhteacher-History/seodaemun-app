@@ -466,6 +466,29 @@ $("#resetBtn").onclick = () => {
   });
 };
 
+/* ---------- 시작 시 팝업 ---------- */
+function showPoem() {
+  const P = C.POEM || {};
+  const body = (P.text || "").trim();
+  let seen = false;
+  try { seen = sessionStorage.getItem("sdm_poem") === "1"; } catch (e) {}
+  if (seen || (!body && !DEMO)) return;
+  $("#poemTitle").textContent = P.title || "";
+  $("#poemAuthor").textContent = P.author || "";
+  $("#poemNote").textContent = P.note || "";
+  const t = $("#poemText");
+  if (body) t.textContent = body;
+  else { t.textContent = "테스트 모드 안내: js/config.js 의 POEM.text 에 시 본문을 넣으면 이 자리에 시가 나타나요."; t.classList.add("empty"); }
+  const box = $("#poem"); box.hidden = false;
+  requestAnimationFrame(() => box.classList.add("show"));
+  $("#poemBtn").onclick = () => {
+    try { sessionStorage.setItem("sdm_poem", "1"); } catch (e) {}
+    box.classList.remove("show");
+    setTimeout(() => { box.hidden = true; }, 600);
+  };
+}
+
 render();
+showPoem();
 flush(false);
 }
