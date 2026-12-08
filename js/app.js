@@ -262,7 +262,7 @@ function vMission(s, rt) {
       <span class="small muted">현장 미션</span>
       <h2>${esc(m.title)}</h2>
       <p style="margin:0">${esc(m.text)}</p>
-      <p class="small muted" style="margin:6px 0 0">${esc(m.tip)}</p>
+      <p class="small muted" style="margin:6px 0 0"><b>도움말</b> · ${esc(m.tip)}</p>
       <div class="photo-rule${s.solemn ? " strong" : ""}">
         <b>인증샷 안내</b>
         <ul>
