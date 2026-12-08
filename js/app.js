@@ -256,12 +256,34 @@ function vQuiz(s, rt) {
 }
 
 function vMission(s, rt) {
-  const m = s.mission;
+  const m = s.mission, f = m.find;
+  const needQuiz = f && f.q;
+  const unlocked = !needQuiz || rt.findSolved;
+  const findCard = f ? `
+    <div class="card find">
+      <span class="small muted">이것을 찾아라</span>
+      ${f.photo
+        ? `<img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물">`
+        : `<div class="ph find-ph">${CAM}<span class="ph-lab">찾아야 할 전시물 사진 자리</span></div>`}
+      <p class="find-hint"><b>힌트</b> · ${esc(f.hint)}</p>
+      ${needQuiz ? `
+        <div class="q-text" style="font-size:17px;margin:12px 0 10px">${esc(f.q)}</div>
+        <div class="opts">${f.options.map((o, i) => {
+          const cls = rt.findSolved && i === f.answer ? "right" : (rt.findWrong || []).includes(i) ? "wrong" : "";
+          return `<button type="button" class="opt ${cls}" data-f="${i}" ${rt.findSolved || (rt.findWrong || []).includes(i) ? "disabled" : ""}><i>${i + 1}</i><span>${esc(o)}</span></button>`;
+        }).join("")}</div>
+        ${rt.findSolved ? `<div class="explain">${esc(f.explain)}</div>` : ""}` : ""}
+    </div>` : "";
   view.innerHTML = `${stepBar("mission")}${head(s)}
     <div class="card mission">
       <span class="small muted">현장 미션</span>
       <h2>${esc(m.title)}</h2>
       <p style="margin:0">${esc(m.text)}</p>
+    </div>
+    ${findCard}
+    <div class="card mission" style="margin-top:12px">
+      ${unlocked ? `
+      <span class="small muted">인증샷 찍기</span>
       <p class="small muted" style="margin:6px 0 0"><b>도움말</b> · ${esc(m.tip)}</p>
       <div class="photo-rule${s.solemn ? " strong" : ""}">
         <b>인증샷 안내</b>
@@ -277,12 +299,20 @@ function vMission(s, rt) {
           ? `<div class="ph"><img src="${rt.photo.data}" alt="내가 찍은 인증샷"></div>`
           : `<div class="ph">${CAM}<span class="ph-lab">눌러서 사진 찍기 · 고르기</span></div>`}
       </label>
-      ${rt.photo ? `<p class="small muted" style="text-align:center;margin:8px 0 0">사진을 다시 누르면 바꿀 수 있어요.</p>` : ""}
+      ${rt.photo ? `<p class="small muted" style="text-align:center;margin:8px 0 0">사진을 다시 누르면 바꿀 수 있어요.</p>` : ""}`
+      : `<p class="locked">위 전시물을 찾아 퀴즈를 맞히면 인증샷을 올릴 수 있어요.</p>`}
     </div>
-    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${rt.photo ? "" : "disabled"}>한마디 쓰러 가기</button>`;
-  $("#photoIn").onchange = async (e) => {
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    try { toast("사진을 준비하고 있어요…"); rt.photo = await compress(f); $("#toast").classList.remove("show"); vMission(s, rt); }
+    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${rt.photo && unlocked ? "" : "disabled"}>한마디 쓰러 가기</button>`;
+  view.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
+    const i = +b.dataset.f;
+    if (i === f.answer) rt.findSolved = true;
+    else { rt.findWrong = [...(rt.findWrong || []), i]; toast("다시 골라 보세요."); }
+    const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y);
+  });
+  const pin = $("#photoIn");
+  if (pin) pin.onchange = async (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    try { toast("사진을 준비하고 있어요…"); rt.photo = await compress(file); $("#toast").classList.remove("show"); const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y); }
     catch (err) { toast("이 사진은 열 수 없어요. 카메라로 다시 찍어 주세요."); }
   };
   $("#mNext").onclick = () => setStep(s, rt, "letter");
