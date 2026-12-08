@@ -175,9 +175,8 @@ function setStep(s, rt, step) { rt.step = step; renderStation(s); window.scrollT
 
 function vIntro(s, rt) {
   view.innerHTML = `${stepBar("intro")}${head(s)}
-    ${s.portrait ? `<div class="hero-portrait"><img src="${esc(s.portrait)}" alt="${esc(s.person)} 일러스트"></div>` : ""}
     <div class="person">
-      ${slot(s.photo, "실제 사진")}
+      ${slot(s.portrait, "일러스트")}
       <div>
         <span class="badge ${s.real ? "real" : "fic"}">${s.real ? "실존 인물" : "기록을 바탕으로 만든 가상 인물"}</span>
         <h2 style="margin-top:6px">${esc(s.person)}</h2>

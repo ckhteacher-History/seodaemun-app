@@ -125,8 +125,8 @@ h1,h2,h3{font-family:"Nanum Myeongjo",serif;font-weight:800;line-height:1.2;marg
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .ph-lab{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;font-weight:700}
 .ph svg{width:62%;height:auto;opacity:.55}
-.person{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
-.person .ph{aspect-ratio:3/4}
+.person{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
+.person .ph{aspect-ratio:1}
 .person h2{font-size:24px}
 .person p{margin:2px 0 0;font-size:14px}
 .intro-text{font-size:16px;margin:0 0 16px}

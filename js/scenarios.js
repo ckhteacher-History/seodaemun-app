@@ -3,9 +3,8 @@
    ---------------------------------------------------------
    ✏️ 대사·퀴즈·미션은 이 파일만 고치면 됩니다.
 
-   - portrait : 대화 화면에 나오는 인물 일러스트(AI 이미지) 경로
+   - portrait : 인물 소개 카드와 대화 화면에 나오는 인물 일러스트(AI 이미지) 경로
                 예) "images/hanyongun.png"  (비워두면 실루엣이 나옵니다)
-   - photo    : 인물 소개 카드에 나오는 실제 사진 경로 (비워두면 자리 표시)
    - real     : true = 실존 인물, false = 기록을 바탕으로 만든 가상 인물
    - dialogue : 순서대로 진행됩니다.
        { say: "..." }                      → 인물의 말 (화면을 눌러 다음으로)
@@ -25,7 +24,6 @@ window.SCENARIOS = [
     years: "1879–1944",
     real: true,
     portrait: "",
-    photo: "",
     intro: "전시관 2층 벽에는 이곳에 갇혔던 독립운동가들의 수형기록표가 빼곡히 붙어 있어요. 그 얼굴들 사이에서 한 사람이 말을 걸어옵니다.",
     dialogue: [
       { say: "어서 오게, {name} 학생. 이 벽을 가득 채운 얼굴들이 보이는가? 모두 이곳에 갇혔던 사람들이라네." },
@@ -72,7 +70,6 @@ window.SCENARIOS = [
     years: "1878–1938",
     real: true,
     portrait: "images/anchangho-ai.jpg",
-    photo: "",
     intro: "중앙사는 부채꼴로 뻗은 옥사들을 한가운데서 감시하던 건물이에요. 1층은 간수들이 일하던 곳이었어요.",
     dialogue: [
       { say: "{name} 학생, 여기 서 보게. 여러 갈래 복도가 한눈에 들어오지? 간수는 이 자리에서 모든 감방을 지켜볼 수 있었네." },
@@ -120,7 +117,6 @@ window.SCENARIOS = [
     years: "1854–1908",
     real: true,
     portrait: "images/heowi-ai.jpg",
-    photo: "",
     intro: "긴 복도 양쪽으로 감방 문이 줄지어 있어요. 문에는 안을 들여다보는 감시 구멍이 나 있지요. 이 감옥이 처음 문을 연 1908년의 이야기를 들어 봐요.",
     dialogue: [
       { say: "{name} 학생, 이 좁은 복도와 굳게 닫힌 문들을 보게. 이 감옥이 처음 문을 연 1908년, 나도 이곳에 갇혔다네." },
@@ -167,7 +163,6 @@ window.SCENARIOS = [
     years: "1919년, 15세",
     real: false,
     portrait: "images/student-ai.jpg",
-    photo: "",
     intro: "3·1운동 뒤 서대문감옥에는 갇힌 사람이 크게 늘었고, 그중에는 지금의 중학생 또래 학생들도 많았어요. 이영식은 그 학생들의 기록을 바탕으로 만든 가상 인물이에요.",
     dialogue: [
       { say: "어? 너도 학생이구나! 반가워, {name}. 나는 고등보통학교에 다니는 이영식이야. 사실 진짜 이름은 아니야. 그때 나 같은 학생이 여기 정말 많았거든." },
@@ -214,7 +209,6 @@ window.SCENARIOS = [
     years: "1876–1949",
     real: true,
     portrait: "images/kimgu-ai.jpg",
-    photo: "",
     intro: "공작사는 갇힌 사람들이 하루 종일 강제로 일해야 했던 작업장이에요.",
     dialogue: [
       { say: "{name} 학생, 여기가 무얼 하던 곳인지 아는가? 갇힌 사람들이 하루 종일 일을 해야 했던 작업장이라네." },
@@ -253,7 +247,6 @@ window.SCENARIOS = [
     real: true,
     solemn: true,
     portrait: "images/kangwoogyu-ai.jpg",
-    photo: "",
     intro: "이곳은 많은 독립운동가가 생을 마친 곳이에요. 사형장 앞에는 '통곡의 미루나무'가 서 있어요. 큰 소리나 장난스러운 사진은 삼가고, 잠시 마음을 가다듬어 주세요.",
     dialogue: [
       { say: "{name} 학생, 이 나무가 보이는가. 사람들은 '통곡의 미루나무'라 부르지. 저 문 안으로 끌려가던 이들이 이 나무를 붙잡고 울었다고들 하네." },
@@ -288,7 +281,6 @@ window.SCENARIOS = [
     years: "1861–1922",
     real: true,
     portrait: "images/sonbyeonghui-ai.jpg",
-    photo: "",
     intro: "격벽장은 수감자들이 운동하던 곳이에요. 벽으로 칸을 나누어 서로 만나거나 말할 수 없게 했고, 가운데에는 간수의 감시대가 있었어요.",
     dialogue: [
       { say: "{name} 학생, 칸칸이 나뉜 벽이 보이는가? 운동 시간에도 우리는 서로 얼굴을 보거나 말을 나눌 수 없었네. 가운데에서는 간수가 지켜보았지." },
@@ -333,7 +325,6 @@ window.SCENARIOS = [
     years: "1902–1920",
     real: true,
     portrait: "images/yugwansun-ai.jpg",
-    photo: "",
     intro: "여옥사는 여성 독립운동가들이 갇혔던 곳이에요. 유관순이 지냈던 8호 감방은 2013년에 복원되었어요.",
     dialogue: [
       { say: "왔구나, {name}! 여기가 우리가 지내던 8호 감방이야. 좁지? 여기서 여러 사람이 함께 지냈어." },
@@ -375,7 +366,6 @@ window.SCENARIOS = [
     years: "1987년, 22세",
     real: false,
     portrait: "",
-    photo: "",
     intro: "서대문형무소는 광복 뒤에도 문을 닫지 않았어요. 1987년까지 '서울구치소'라는 이름으로 쓰이며 민주화운동가들이 갇혔어요. 11옥사에는 이들의 수감 생활을 보여 주는 전시가 있어요. 정현우는 그 시절 기록을 바탕으로 만든 가상 인물이에요.",
     dialogue: [
       { say: "어? 여기서 또 학생을 만나네. 반가워, {name}. 나는 1980년대에 대학을 다닌 정현우야. 기록을 바탕으로 만든 가상 인물이지." },
