@@ -175,6 +175,7 @@ function setStep(s, rt, step) { rt.step = step; renderStation(s); window.scrollT
 
 function vIntro(s, rt) {
   view.innerHTML = `${stepBar("intro")}${head(s)}
+    ${s.portrait ? `<div class="hero-portrait"><img src="${esc(s.portrait)}" alt="${esc(s.person)} 일러스트"></div>` : ""}
     <div class="person">
       ${slot(s.photo, "실제 사진")}
       <div>

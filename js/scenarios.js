@@ -71,7 +71,7 @@ window.SCENARIOS = [
     personSub: "독립협회·신민회·흥사단을 이끈 교육자",
     years: "1878–1938",
     real: true,
-    portrait: "",
+    portrait: "images/anchangho-ai.jpg",
     photo: "",
     intro: "중앙사는 부채꼴로 뻗은 옥사들을 한가운데서 감시하던 건물이에요. 1층은 간수들이 일하던 곳이었어요.",
     dialogue: [
@@ -119,7 +119,7 @@ window.SCENARIOS = [
     personSub: "13도 창의군 군사장, 의병장",
     years: "1854–1908",
     real: true,
-    portrait: "",
+    portrait: "images/heowi-ai.jpg",
     photo: "",
     intro: "긴 복도 양쪽으로 감방 문이 줄지어 있어요. 문에는 안을 들여다보는 감시 구멍이 나 있지요. 이 감옥이 처음 문을 연 1908년의 이야기를 들어 봐요.",
     dialogue: [
@@ -166,7 +166,7 @@ window.SCENARIOS = [
     personSub: "3·1운동 때 붙잡힌 고등보통학교 학생",
     years: "1919년, 15세",
     real: false,
-    portrait: "",
+    portrait: "images/student-ai.jpg",
     photo: "",
     intro: "3·1운동 뒤 서대문감옥에는 갇힌 사람이 크게 늘었고, 그중에는 지금의 중학생 또래 학생들도 많았어요. 이영식은 그 학생들의 기록을 바탕으로 만든 가상 인물이에요.",
     dialogue: [
@@ -213,7 +213,7 @@ window.SCENARIOS = [
     personSub: "대한민국 임시정부 주석",
     years: "1876–1949",
     real: true,
-    portrait: "",
+    portrait: "images/kimgu-ai.jpg",
     photo: "",
     intro: "공작사는 갇힌 사람들이 하루 종일 강제로 일해야 했던 작업장이에요.",
     dialogue: [
@@ -252,7 +252,7 @@ window.SCENARIOS = [
     years: "1855–1920",
     real: true,
     solemn: true,
-    portrait: "",
+    portrait: "images/kangwoogyu-ai.jpg",
     photo: "",
     intro: "이곳은 많은 독립운동가가 생을 마친 곳이에요. 사형장 앞에는 '통곡의 미루나무'가 서 있어요. 큰 소리나 장난스러운 사진은 삼가고, 잠시 마음을 가다듬어 주세요.",
     dialogue: [
@@ -287,7 +287,7 @@ window.SCENARIOS = [
     personSub: "천도교 3대 교주, 3·1운동 민족대표",
     years: "1861–1922",
     real: true,
-    portrait: "",
+    portrait: "images/sonbyeonghui-ai.jpg",
     photo: "",
     intro: "격벽장은 수감자들이 운동하던 곳이에요. 벽으로 칸을 나누어 서로 만나거나 말할 수 없게 했고, 가운데에는 간수의 감시대가 있었어요.",
     dialogue: [
@@ -332,7 +332,7 @@ window.SCENARIOS = [
     personSub: "이화학당 학생, 8호 감방의 여성 독립운동가들",
     years: "1902–1920",
     real: true,
-    portrait: "",
+    portrait: "images/yugwansun-ai.jpg",
     photo: "",
     intro: "여옥사는 여성 독립운동가들이 갇혔던 곳이에요. 유관순이 지냈던 8호 감방은 2013년에 복원되었어요.",
     dialogue: [
