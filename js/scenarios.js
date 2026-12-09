@@ -3,6 +3,7 @@
    ---------------------------------------------------------
    ✏️ 대사·퀴즈·미션은 이 파일만 고치면 됩니다.
 
+   - building : 홈 화면 장소 버튼에 들어가는 건물 사진 경로 (비워두면 자리 표시)
    - portrait : 인물 소개 카드와 대화 화면에 나오는 인물 일러스트(AI 이미지) 경로
                 예) "images/hanyongun.png"  (비워두면 실루엣이 나옵니다)
    - real     : true = 실존 인물, false = 기록을 바탕으로 만든 가상 인물
@@ -25,7 +26,8 @@ window.SCENARIOS = [
     personSub: "3·1운동 민족대표, 승려이자 시인",
     years: "1879–1944",
     real: true,
-    portrait: "",
+    building: "",
+    portrait: "images/hanyongun-ai.jpg",
     intro: "전시관 2층 벽에는 이곳에 갇혔던 독립운동가들의 수형기록표가 빼곡히 붙어 있어요. 그 얼굴들 사이에서 한 사람이 말을 걸어옵니다.",
     dialogue: [
       { say: "어서 오게, {name} 학생. 이 벽을 가득 채운 얼굴들이 보이는가? 모두 이곳에 갇혔던 사람들이라네." },
@@ -70,6 +72,7 @@ window.SCENARIOS = [
     personSub: "독립협회·신민회·흥사단을 이끈 교육자",
     years: "1878–1938",
     real: true,
+    building: "",
     portrait: "images/anchangho-ai.jpg",
     intro: "중앙사는 부채꼴로 뻗은 옥사들을 한가운데서 감시하던 건물이에요. 1층은 간수들이 일하던 곳이었어요.",
     dialogue: [
@@ -107,6 +110,7 @@ window.SCENARIOS = [
     personSub: "13도 창의군 군사장, 의병장",
     years: "1854–1908",
     real: true,
+    building: "",
     portrait: "images/heowi-ai.jpg",
     intro: "긴 복도 양쪽으로 감방 문이 줄지어 있어요. 문에는 안을 들여다보는 감시 구멍이 나 있지요. 이 감옥이 처음 문을 연 1908년의 이야기를 들어 봐요.",
     dialogue: [
@@ -153,6 +157,7 @@ window.SCENARIOS = [
     personSub: "3·1운동 때 붙잡힌 고등보통학교 학생",
     years: "1919년, 15세",
     real: false,
+    building: "",
     portrait: "images/student-ai.jpg",
     intro: "3·1운동 뒤 서대문감옥에는 갇힌 사람이 크게 늘었고, 그중에는 지금의 중학생 또래 학생들도 많았어요. 이영식은 그 학생들의 기록을 바탕으로 만든 가상 인물이에요.",
     dialogue: [
@@ -198,6 +203,7 @@ window.SCENARIOS = [
     personSub: "대한민국 임시정부 주석",
     years: "1876–1949",
     real: true,
+    building: "",
     portrait: "images/kimgu-ai.jpg",
     intro: "공작사는 갇힌 사람들이 하루 종일 강제로 일해야 했던 작업장이에요.",
     dialogue: [
@@ -235,6 +241,7 @@ window.SCENARIOS = [
     years: "1855–1920",
     real: true,
     solemn: true,
+    building: "",
     portrait: "images/kangwoogyu-ai.jpg",
     intro: "이곳은 많은 독립운동가가 생을 마친 곳이에요. 큰 소리나 장난스러운 사진은 삼가고, 잠시 마음을 가다듬어 주세요.",
     dialogue: [
@@ -267,6 +274,7 @@ window.SCENARIOS = [
     personSub: "천도교 3대 교주, 3·1운동 민족대표",
     years: "1861–1922",
     real: true,
+    building: "",
     portrait: "images/sonbyeonghui-ai.jpg",
     intro: "격벽장은 수감자들이 운동하던 곳이에요. 벽으로 칸을 나누어 서로 만나거나 말할 수 없게 했고, 가운데에는 간수의 감시대가 있었어요.",
     dialogue: [
@@ -311,6 +319,7 @@ window.SCENARIOS = [
     personSub: "이화학당 학생, 8호 감방의 여성 독립운동가들",
     years: "1902–1920",
     real: true,
+    building: "",
     portrait: "images/yugwansun-ai.jpg",
     intro: "여옥사는 여성 독립운동가들이 갇혔던 곳이에요. 유관순이 지냈던 8호 감방은 2013년에 복원되었어요.",
     dialogue: [
@@ -351,6 +360,7 @@ window.SCENARIOS = [
     personSub: "1980년대 민주화운동에 참여한 대학생",
     years: "1987년, 22세",
     real: false,
+    building: "",
     portrait: "",
     intro: "서대문형무소는 광복 뒤에도 문을 닫지 않았어요. 1987년까지 '서울구치소'라는 이름으로 쓰이며 민주화운동가들이 갇혔어요. 11옥사에는 이들의 수감 생활을 보여 주는 전시가 있어요. 정현우는 그 시절 기록을 바탕으로 만든 가상 인물이에요.",
     dialogue: [
