@@ -253,3 +253,18 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 
 .tile .pl small{display:block;font-family:"Noto Sans KR",sans-serif;font-weight:500;font-size:12px;color:var(--mute)}
 .tile.bonus .tile-img{aspect-ratio:auto;height:150px}
+
+/* 주관식 답 */
+.ans-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ans-row input{min-height:50px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper2);font-size:16px}
+.ans-row .btn{width:auto;padding:0 20px}
+.ans-ok{margin:8px 0 0;color:var(--ok);font-weight:700}
+/* 예시 사진, 크게 보기 */
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.example{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ex-thumb{flex:none;width:120px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ex-thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.lightbox{position:fixed;inset:0;z-index:80;background:#000e;display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:calc(100dvh - 80px);border-radius:8px}
+.lb-close{position:absolute;top:14px;right:16px;color:#fff;font-size:15px}

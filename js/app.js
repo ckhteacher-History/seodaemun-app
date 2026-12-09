@@ -268,19 +268,26 @@ function vQuiz(s, rt) {
 function vMission(s, rt) {
   const m = s.mission, f = m.find;
   const needQuiz = f && f.q;
+  const textAns = f && f.answerText;
   const unlocked = !needQuiz || rt.findSolved;
   const findCard = f ? `
     <div class="card find">
       ${f.photo
-        ? `<img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물">`
+        ? `<button type="button" class="zoom" data-zoom="${esc(f.photo)}" aria-label="사진 크게 보기"><img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물"></button>`
         : `<div class="ph find-ph">${CAM}<span class="ph-lab">찾아야 할 전시물 사진 자리</span></div>`}
       <p class="find-hint"><b>힌트</b> · ${esc(f.hint)}</p>
       ${needQuiz ? `
         <div class="q-text" style="font-size:17px;margin:12px 0 10px">${esc(f.q)}</div>
+        ${textAns ? `
+        <div class="ans-row">
+          <input type="text" id="ansIn" placeholder="정답을 직접 써 보세요" autocomplete="off" ${rt.findSolved ? `value="${esc(f.answerText)}" disabled` : ""}>
+          <button type="button" class="btn" id="ansBtn" ${rt.findSolved ? "disabled" : ""}>확인</button>
+        </div>
+        ${rt.findSolved ? `<p class="ans-ok">정답이에요!</p>` : ""}` : `
         <div class="opts">${f.options.map((o, i) => {
           const cls = rt.findSolved && i === f.answer ? "right" : (rt.findWrong || []).includes(i) ? "wrong" : "";
           return `<button type="button" class="opt ${cls}" data-f="${i}" ${rt.findSolved || (rt.findWrong || []).includes(i) ? "disabled" : ""}><i>${i + 1}</i><span>${esc(o)}</span></button>`;
-        }).join("")}</div>
+        }).join("")}</div>`}
         ${rt.findSolved ? `<div class="explain">${esc(f.explain)}</div>` : ""}` : ""}
     </div>` : "";
   view.innerHTML = `${stepBar("mission")}${head(s)}
@@ -288,6 +295,7 @@ function vMission(s, rt) {
       <span class="small muted">현장 미션</span>
       <h2>${esc(m.title)}</h2>
       <p style="margin:0">${esc(m.text)}</p>
+      ${m.example ? `<div class="example"><button type="button" class="zoom ex-thumb" data-zoom="${esc(m.example)}" aria-label="예시 사진 크게 보기"><img src="${esc(m.example)}" alt="이렇게 찍어 보세요 예시 사진"></button><span class="small muted">이렇게 찍어 보세요<br>사진을 누르면 크게 볼 수 있어요</span></div>` : ""}
     </div>
     ${findCard}
     <div class="card mission" style="margin-top:12px">
@@ -318,6 +326,17 @@ function vMission(s, rt) {
     else { rt.findWrong = [...(rt.findWrong || []), i]; toast("다시 골라 보세요."); }
     const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y);
   });
+  const ab = $("#ansBtn");
+  if (ab) {
+    const check = () => {
+      const v = $("#ansIn").value.replace(/\s/g, "");
+      if (!v) { toast("정답을 써 주세요."); return; }
+      if (v === String(f.answerText).replace(/\s/g, "")) { rt.findSolved = true; const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y); }
+      else toast("다시 생각해 보세요.");
+    };
+    ab.onclick = check;
+    $("#ansIn").onkeydown = (e) => { if (e.key === "Enter") check(); };
+  }
   const pin = $("#photoIn");
   if (pin) pin.onchange = async (e) => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -460,6 +479,9 @@ window.addEventListener("online", () => flush(false));
 
 /* ---------- 공통 이벤트 ---------- */
 document.addEventListener("click", (e) => {
+  const z = e.target.closest("[data-zoom]");
+  if (z) { const lb = $("#lightbox"); $("#lbImg").src = z.dataset.zoom; lb.hidden = false; return; }
+  if (e.target.closest("#lightbox")) { $("#lightbox").hidden = true; return; }
   const g = e.target.closest("[data-go]");
   if (g) go(g.dataset.go);
 });
