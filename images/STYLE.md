@@ -37,7 +37,6 @@ Traditional Korean memorial portrait painting style, serious and solemn mood, no
 | 9옥사 | 김구 | Korean independence leader Kim Gu, a man in his sixties with short cropped grey hair and round black-framed glasses, wearing a dark traditional Korean durumagi coat, warm but firm expression | kimgu-ai.png |
 | 사형장 | 강우규 | elderly Korean independence activist Kang Woo-gyu in 1919, a 65-year-old man with a long white beard, wearing a white hanbok with a white collar, serene and resolute expression | kangwoogyu-ai.png |
 | 격벽장 | 손병희 | Korean religious leader Son Byong-hi in 1919, a man in his late fifties with short hair, a mustache and a small beard, wearing a dark traditional Korean coat, dignified and composed expression | sonbyeonghui-ai.png |
-| 보너스 | 정현우 (가상) | a fictional 22-year-old Korean male university student in 1987, short black hair, wearing a plain white shirt under a dark jacket, calm and determined expression | democracy-ai.png |
 | 여옥사 | 유관순 | Korean independence activist Yu Gwan-sun in 1919, a 17-year-old girl student with black hair tied back in a single low braid, wearing a white hanbok jeogori and black skirt, quiet but determined expression | yugwansun-ai.png |
 
 ## 4. 얼굴을 실제 인물과 닮게 만들려면
@@ -70,7 +69,6 @@ Keep the person's face, hairstyle and clothing exactly the same.
 | kimgu-ai.png | 백범 김구를 그려 줘. 60대 남성으로, 짧게 깎은 희끗한 머리에 동그란 검은 뿔테 안경을 썼고, 어두운 두루마기를 입었어. 따뜻하지만 단호한 표정. |
 | kangwoogyu-ai.png | 1919년의 독립운동가 강우규를 그려 줘. 65세 노인으로, 길고 흰 수염이 있고, 흰 동정이 달린 흰 한복을 입었어. 평온하면서도 결연한 표정. |
 | sonbyeonghui-ai.png | 1919년의 손병희를 그려 줘. 천도교 지도자인 50대 후반 남성으로, 짧은 머리에 콧수염과 짧은 턱수염이 있고, 어두운 한복 두루마기를 입었어. 위엄 있고 침착한 표정. |
-| democracy-ai.png | 1987년의 대학생을 그려 줘. 실존 인물이 아닌 가상의 22살 남자 대학생이야. 짧은 검은 머리에 흰 셔츠와 어두운 재킷을 입었어. 차분하지만 단단한 표정. |
 | yugwansun-ai.png | 1919년의 유관순을 그려 줘. 17살 이화학당 여학생으로, 검은 머리를 뒤로 한 갈래로 땋았고, 흰 저고리에 검은 치마를 입었어. 조용하지만 단호한 표정. |
 
 ## 6. 기록

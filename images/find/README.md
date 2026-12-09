@@ -11,7 +11,6 @@
 | 11옥사 | 감방 문의 감시 구멍 | 쓰임새 맞히기 | images/find/peephole.jpg |
 | 격벽장 | 가운데 간수 감시대 | 쓰임새 맞히기 | images/find/watchtower.jpg |
 | 여옥사 | 8호 감방 | 퀴즈 없음 | images/find/cell8.jpg |
-| 보너스 (11옥사 2번 방) | 늦봄 문익환 목사 감방전 | 퀴즈 없음 | images/find/moon.jpg |
 
 중앙사, 9옥사, 사형장은 '이것을 찾아라' 없이 기존 미션만 있어요.
 
