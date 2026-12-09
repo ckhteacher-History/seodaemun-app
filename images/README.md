@@ -10,7 +10,7 @@
 | 중앙사 | 안창호 | anchangho-ai.png | anchangho-photo.jpg |
 | 12옥사 | 허위 | heowi-ai.png | heowi-photo.jpg |
 | 11옥사 | 이영식(가상) | student-ai.png | (실제 사진 대신 당시 학생 사진이나 3·1운동 사진) |
-| 공작사 | 김구 | kimgu-ai.png | kimgu-photo.jpg |
+| 9옥사 | 김구 | kimgu-ai.png | kimgu-photo.jpg |
 | 사형장 | 강우규 | kangwoogyu-ai.png | kangwoogyu-photo.jpg |
 | 격벽장 | 손병희 | sonbyeonghui-ai.png | sonbyeonghui-photo.jpg |
 | 여옥사 | 유관순 | yugwansun-ai.png | yugwansun-photo.jpg |
