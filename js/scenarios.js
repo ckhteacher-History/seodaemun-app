@@ -22,7 +22,7 @@ window.SCENARIOS = [
     id: "hall",
     place: "전시관(보안과청사)",
     seal: "전시관",
-    placeSub: "2층 민족저항실 · 지하",
+    placeSub: "2층 민족저항실",
     person: "한용운",
     personSub: "3·1운동 민족대표, 승려이자 시인",
     years: "1879–1944",
@@ -50,16 +50,12 @@ window.SCENARIOS = [
       { q: "한용운이 감옥에서 한 다짐이 아닌 것은?", options: ["변호사를 대지 않는다", "밖에서 넣어 주는 음식을 받지 않는다", "보석을 요구하지 않는다", "반성문을 써서 빨리 풀려난다"], answer: 3, explain: "한용운은 독립을 외친 것이 죄가 아니라고 생각해서, 끝까지 용서를 구하지 않았어요." }
     ],
     mission: {
-      title: "수감자의 머리에 씌운 것",
-      text: "전시관 지하로 내려가면 수감자의 머리에 씌우던 물건이 있어요. 아래 사진 속 전시물을 찾아 이름을 맞히고, 직접 찍어 주세요.",
-      find: {
-        photo: "",
-        hint: "짚이나 대나무로 엮은 바구니 모양이에요. 수감자를 옮길 때 머리에 푹 씌웠어요.",
-        q: "이 전시물의 이름은 무엇일까? (초성 힌트: ㅇㅅ)",
-        options: ["용수", "갓", "삿갓", "망건"],
-        answer: 0,
-        explain: "용수는 수감자가 앞을 볼 수 없도록 얼굴을 가리는 쓰개예요."
-      }
+      title: "두 곳을 찾아 찍기",
+      text: "전시관 안에서 아래 두 곳을 찾아 각각 인증샷을 찍어 주세요.",
+      shots: [
+        { label: "전국 의병전쟁 거의도", example: "images/find/hall-uibyeong-map.jpg" },
+        { label: "수형기록표로 가득 찬 벽", example: "images/find/hall-record-wall.jpg" }
+      ]
     },
     messageTo: "한용운 선생님께",
     farewell: "고맙네, {name} 학생. 이 벽의 얼굴 하나하나가 이름을 가진 사람이었다는 것을 잊지 말아 주게."

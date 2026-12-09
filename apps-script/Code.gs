@@ -60,16 +60,18 @@ function doPost(e) {
     lock.waitLock(5000);
     const folder = getClassFolder_(d.grade, d.cls);
     lock.releaseLock();
-    const fileName = [d.grade + '-' + d.cls, pad_(d.num), d.name, d.place].join('_') + '.jpg';
-    const blob = Utilities.newBlob(Utilities.base64Decode(d.image), d.mime || 'image/jpeg', fileName);
-    const file = folder.createFile(blob);
+    const imgs = (d.images && d.images.length) ? d.images : [d.image];
+    const files = imgs.map((b64, n) => {
+      const fileName = [d.grade + '-' + d.cls, pad_(d.num), d.name, d.place].join('_') + (imgs.length > 1 ? '_' + (n + 1) : '') + '.jpg';
+      return folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), d.mime || 'image/jpeg', fileName));
+    });
 
     lock.waitLock(25000);
-    if (isDup()) { file.setTrashed(true); return json_({ ok: true, duplicate: true }); }
+    if (isDup()) { files.forEach(f => f.setTrashed(true)); return json_({ ok: true, duplicate: true }); }
     sh.appendRow([
       d.id, new Date(), d.grade, d.cls, d.num, d.name, d.place, d.person,
       d.score, d.total, String(d.message || '').slice(0, 300),
-      file.getUrl(), file.getId(), d.clientTime || ''
+      files.map(f => f.getUrl()).join('\n'), files.map(f => f.getId()).join(','), d.clientTime || ''
     ]);
     return json_({ ok: true });
   } catch (err) {

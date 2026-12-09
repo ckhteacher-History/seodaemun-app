@@ -263,6 +263,9 @@ function vMission(s, rt) {
   const m = s.mission, f = m.find;
   const needQuiz = f && f.q;
   const textAns = f && f.answerText;
+  const shots = m.shots && m.shots.length ? m.shots : [{}];
+  if (!rt.photos) rt.photos = [];
+  const allShot = shots.every((_, n) => rt.photos[n]);
   const unlocked = !needQuiz || rt.findSolved;
   const findCard = f ? `
     <div class="card find">
@@ -304,16 +307,21 @@ function vMission(s, rt) {
           <li>다른 관람객의 얼굴이 크게 나오지 않게 해 주세요.</li>
         </ul>
       </div>
-      <label class="pick">
-        <input type="file" accept="image/*" id="photoIn">
-        ${rt.photo
-          ? `<div class="ph"><img src="${rt.photo.data}" alt="내가 찍은 인증샷"></div>`
-          : `<div class="ph">${CAM}<span class="ph-lab">눌러서 사진 찍기 · 고르기</span></div>`}
-      </label>
-      ${rt.photo ? `<p class="small muted" style="text-align:center;margin:8px 0 0">사진을 다시 누르면 바꿀 수 있어요.</p>` : ""}`
+      ${shots.map((sh, n) => `
+      <div class="shot">
+        ${sh.label ? `<div class="shot-head">${shots.length > 1 ? `<b class="shot-no">${n + 1}</b>` : ""}<span>${esc(sh.label)}</span></div>` : ""}
+        ${sh.example ? `<div class="example"><button type="button" class="zoom ex-thumb" data-zoom="${esc(sh.example)}" aria-label="예시 사진 크게 보기"><img src="${esc(sh.example)}" alt="${esc(sh.label || "예시")} 예시 사진"></button><span class="small muted">이곳을 찾아 찍어 주세요<br>사진을 누르면 크게 볼 수 있어요</span></div>` : ""}
+        <label class="pick">
+          <input type="file" accept="image/*" data-shot="${n}">
+          ${rt.photos[n]
+            ? `<div class="ph"><img src="${rt.photos[n].data}" alt="내가 찍은 인증샷"></div>`
+            : `<div class="ph">${CAM}<span class="ph-lab">눌러서 사진 찍기 · 고르기</span></div>`}
+        </label>
+        ${rt.photos[n] ? `<p class="small muted" style="text-align:center;margin:8px 0 0">사진을 다시 누르면 바꿀 수 있어요.</p>` : ""}
+      </div>`).join("")}`
       : `<p class="locked">위 전시물을 찾아 퀴즈를 맞히면 인증샷을 올릴 수 있어요.</p>`}
     </div>
-    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${rt.photo && unlocked ? "" : "disabled"}>한마디 쓰러 가기</button>`;
+    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${allShot && unlocked ? "" : "disabled"}>한마디 쓰러 가기</button>`;
   view.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
     const i = +b.dataset.f;
     if (i === f.answer) rt.findSolved = true;
@@ -331,12 +339,11 @@ function vMission(s, rt) {
     ab.onclick = check;
     $("#ansIn").onkeydown = (e) => { if (e.key === "Enter") check(); };
   }
-  const pin = $("#photoIn");
-  if (pin) pin.onchange = async (e) => {
+  view.querySelectorAll("[data-shot]").forEach((pin) => pin.onchange = async (e) => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
-    try { toast("사진을 준비하고 있어요…"); rt.photo = await compress(file); $("#toast").classList.remove("show"); const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y); }
+    try { toast("사진을 준비하고 있어요…"); rt.photos[+pin.dataset.shot] = await compress(file); $("#toast").classList.remove("show"); const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y); }
     catch (err) { toast("이 사진은 열 수 없어요. 카메라로 다시 찍어 주세요."); }
-  };
+  });
   $("#mNext").onclick = () => setStep(s, rt, "letter");
 }
 
@@ -360,12 +367,12 @@ function submit(s, rt) {
     id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name,
     stationId: s.id, place: s.place, person: s.person,
     score: rt.firstRight, total: s.quiz.length,
-    message: rt.msg.trim(), image: rt.photo.data.split(",")[1], mime: "image/jpeg",
+    message: rt.msg.trim(), image: rt.photos[0].data.split(",")[1], images: rt.photos.map((p) => p.data.split(",")[1]), mime: "image/jpeg",
     clientTime: nowText()
   };
   const before = doneCount();
   const wasBonus = !!s.bonus;
-  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photo.thumb, sent: DEMO, at: item.clientTime, qid: item.id };
+  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photos[0].thumb, thumbs: rt.photos.map((p) => p.thumb), sent: DEMO, at: item.clientTime, qid: item.id };
   saveState();
   if (!DEMO) { queue.push(item); saveQueue(); }
   rt.fresh = true; rt.milestone = wasBonus ? "보너스 도장을 받았어요!" : milestoneText(before, doneCount());
@@ -388,7 +395,7 @@ function vDone(s, rt) {
       <blockquote><b>${esc(s.person)}</b>${fill(s.farewell, s)}</blockquote>
       ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= CORE.length ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
       <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
-      ${rec.thumb ? `<img class="done-photo" src="${rec.thumb}" alt="내 인증샷">` : ""}
+      ${(rec.thumbs || (rec.thumb ? [rec.thumb] : [])).map((t) => `<img class="done-photo" src="${t}" alt="내 인증샷">`).join("")}
       <div class="my-letter">${esc(rec.msg || "")}</div>
       <p class="small muted">퀴즈 ${(rec.score ?? 0) >= (rec.total ?? 1) ? "한 번에 정답!" : "다시 도전해서 정답!"}</p>
       <div class="btns">

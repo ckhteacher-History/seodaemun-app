@@ -268,3 +268,9 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .lightbox[hidden]{display:none}
 .lightbox img{max-width:100%;max-height:calc(100dvh - 80px);border-radius:8px}
 .lb-close{position:absolute;top:14px;right:16px;color:#fff;font-size:15px}
+
+/* 인증샷 여러 장 */
+.shot{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.shot:first-of-type{border-top:0;padding-top:0}
+.shot-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.shot-no{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brick);color:#fff;font-size:13px;flex:none}
