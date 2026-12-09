@@ -261,7 +261,6 @@ function vMission(s, rt) {
   const unlocked = !needQuiz || rt.findSolved;
   const findCard = f ? `
     <div class="card find">
-      <span class="small muted">이것을 찾아라</span>
       ${f.photo
         ? `<img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물">`
         : `<div class="ph find-ph">${CAM}<span class="ph-lab">찾아야 할 전시물 사진 자리</span></div>`}
