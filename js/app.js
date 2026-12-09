@@ -195,15 +195,9 @@ function vIntro(s, rt) {
       </div>
     </div>
     <p class="intro-text">${esc(s.intro)}</p>
-    ${s.solemn ? `<button class="btn ghost silence" type="button" id="silBtn">10초 동안 묵념하기</button>` : ""}
     <button class="btn" type="button" id="meetBtn">${esc(s.person)} 만나기</button>`;
   $("#meetBtn").onclick = () => setStep(s, rt, "talk");
   rt.newFrom = rt.log.length;
-  const sb = $("#silBtn");
-  if (sb) sb.onclick = () => {
-    let t = 10; sb.disabled = true; sb.textContent = `묵념 중… ${t}`;
-    const iv = setInterval(() => { t--; sb.textContent = t > 0 ? `묵념 중… ${t}` : "묵념을 마쳤어요"; if (t <= 0) clearInterval(iv); }, 1000);
-  };
 }
 
 function vTalk(s, rt) {
