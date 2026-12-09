@@ -24,7 +24,16 @@ const runtime = {};   // 장소별 진행 중 상태 (다른 장소에 다녀와
 /* ---------- 도우미 ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nameOf = () => state.student ? state.student.name : "";
-const fill = (t) => esc(t).replaceAll("{name}", esc(nameOf()));
+const COMPOUND = ["남궁", "제갈", "선우", "황보", "독고", "사공", "서문", "동방", "황목", "망절"];
+function callName(full) {
+  const n = String(full || "").trim();
+  if (n.length < 2 || !/^[가-힣]+$/.test(n)) return n;   // 한글 이름이 아니면 그대로
+  const given = n.length >= 4 && COMPOUND.includes(n.slice(0, 2)) ? n.slice(2) : n.slice(1);
+  const code = given.charCodeAt(given.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return given;       // 한글이 아니면 이름만
+  return given + (code % 28 ? "아" : "야");          // 받침 있으면 '아', 없으면 '야'
+}
+const fill = (t, s) => esc(t).replaceAll("{name}", esc(s && s.friendly ? callName(nameOf()) : nameOf()));
 const byId = (id) => S.find((s) => s.id === id);
 const doneCount = () => CORE.filter((s) => state.stations[s.id]?.done).length;
 const bonusDone = () => BONUS.some((s) => state.stations[s.id]?.done);
@@ -203,13 +212,13 @@ function vTalk(s, rt) {
   let ctl;
   if (!next) ctl = `<button class="btn" type="button" id="toQuiz">퀴즈 풀러 가기</button>`;
   else if (next.say) ctl = `<button class="btn" type="button" id="nextBtn">다음</button>`;
-  else ctl = next.choices.map((c, i) => `<button class="choice" type="button" data-c="${i}">${fill(c.q)}</button>`).join("");
+  else ctl = next.choices.map((c, i) => `<button class="choice" type="button" data-c="${i}">${fill(c.q, s)}</button>`).join("");
   view.innerHTML = `${stepBar("talk")}${head(s)}
     <div class="stage">
       ${slot(s.portrait, "일러스트")}
       <div class="chat" id="chat">${rt.log.map((m, i) => { const nw = i >= (rt.newFrom ?? 0) ? " new" : ""; return m.me
-        ? `<div class="msg me${nw}">${fill(m.t)}</div>`
-        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t)}</div>`; }).join("")}</div>
+        ? `<div class="msg me${nw}">${fill(m.t, s)}</div>`
+        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}</div>`; }).join("")}</div>
     </div>
     <div class="chat-ctl">${ctl}</div>
     <p class="recon">${s.real ? "대화는 역사 기록을 바탕으로 재구성했어요." : "기록을 바탕으로 만든 가상 인물과의 대화예요."}</p>`;
@@ -362,7 +371,7 @@ function vDone(s, rt) {
   view.innerHTML = `${head(s)}
     <div class="card finish">
       <span class="seal big ${rt.fresh ? "stamp" : ""}${s.bonus ? " gold" : ""}">${sealText(s)}</span>
-      <blockquote><b>${esc(s.person)}</b>${fill(s.farewell)}</blockquote>
+      <blockquote><b>${esc(s.person)}</b>${fill(s.farewell, s)}</blockquote>
       ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= CORE.length ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
       <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
       ${rec.thumb ? `<img class="done-photo" src="${rec.thumb}" alt="내 인증샷">` : ""}
