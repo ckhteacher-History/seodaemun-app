@@ -274,3 +274,17 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .shot:first-of-type{border-top:0;padding-top:0}
 .shot-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
 .shot-no{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brick);color:#fff;font-size:13px;flex:none}
+
+/* 대사 읽는 시간 */
+.chat-ctl button.wait{opacity:.45;position:relative;overflow:hidden}
+.chat-ctl button.wait::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.6;transform-origin:left;animation:readbar 1s linear forwards}
+@keyframes readbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 노래 재생 */
+.song{margin-top:10px;padding:10px;border-radius:10px;background:var(--paper2);border:1px solid var(--line)}
+.song-lab{display:block;font-size:13px;font-weight:700;color:#e08a76;margin-bottom:6px}
+.song audio{width:100%;height:40px}
+.song-miss{font-size:13px;color:var(--mute)}
+/* 이걸 찍으세요 */
+.shoot-this{margin:10px 0 2px;padding:12px 14px;border-radius:12px;background:var(--brick);color:#fff;display:grid;gap:2px}
+.shoot-this b{font-size:13px;opacity:.85}
+.shoot-this span{font-size:17px;font-weight:700;line-height:1.4}

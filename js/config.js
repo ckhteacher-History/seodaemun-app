@@ -17,6 +17,9 @@ window.APP_CONFIG = {
   PHOTO_MAX: 1280,
   PHOTO_QUALITY: 0.72,
 
+  // 대화에서 새 대사가 나온 뒤 다음으로 넘어갈 수 있을 때까지 기다리는 시간 (밀리초, 1000 = 1초)
+  READ_DELAY: 1000,
+
   // 인물에게 쓰는 한마디 최소·최대 글자 수
   MESSAGE_MIN: 10,
   MESSAGE_MAX: 200,

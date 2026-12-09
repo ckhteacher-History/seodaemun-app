@@ -213,12 +213,18 @@ function vTalk(s, rt) {
       ${slot(s.portrait, "일러스트")}
       <div class="chat" id="chat">${rt.log.map((m, i) => { const nw = i >= (rt.newFrom ?? 0) ? " new" : ""; return m.me
         ? `<div class="msg me${nw}">${fill(m.t, s)}</div>`
-        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}</div>`; }).join("")}</div>
+        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${m.audio ? `<div class="song"><span class="song-lab">${esc(m.audioLabel || "노래 듣기")}</span><audio controls preload="none" src="${esc(m.audio)}"></audio><span class="song-miss" hidden>음원을 준비하고 있어요.</span></div>` : ""}</div>`; }).join("")}</div>
     </div>
     <div class="chat-ctl">${ctl}</div>
     <p class="recon">${s.real ? "대화는 역사 기록을 바탕으로 재구성했어요." : "기록을 바탕으로 만든 가상 인물과의 대화예요."}</p>`;
   const last = view.querySelector(".msg:last-child");
   if (last && rt.log.length > 1) last.scrollIntoView({ block: "center" });
+  view.querySelectorAll(".song audio").forEach((au) => au.addEventListener("error", () => { au.hidden = true; au.nextElementSibling.hidden = false; }));
+  // 학생이 대사를 읽도록, 새 대사가 나온 뒤 1초 동안은 다음으로 넘어갈 수 없게
+  const ctlBtns = view.querySelectorAll(".chat-ctl button");
+  ctlBtns.forEach((b) => { b.disabled = true; b.classList.add("wait"); });
+  clearTimeout(rt.waitTimer);
+  rt.waitTimer = setTimeout(() => ctlBtns.forEach((b) => { b.disabled = false; b.classList.remove("wait"); }), C.READ_DELAY ?? 1000);
   const nb = $("#nextBtn"); if (nb) nb.onclick = () => { rt.newFrom = rt.log.length; pushSay(s, rt); vTalk(s, rt); };
   view.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
     const c = next.choices[+b.dataset.c];
@@ -229,7 +235,7 @@ function vTalk(s, rt) {
 }
 function pushSay(s, rt) {
   const it = s.dialogue[rt.dlg];
-  if (it && it.say) { rt.log.push({ t: it.say }); rt.dlg++; }
+  if (it && it.say) { rt.log.push({ t: it.say, audio: it.audio, audioLabel: it.audioLabel }); rt.dlg++; }
 }
 
 function vQuiz(s, rt) {
@@ -298,6 +304,7 @@ function vMission(s, rt) {
     <div class="card mission" style="margin-top:12px">
       ${unlocked ? `
       <span class="small muted">인증샷 찍기</span>
+      ${m.shootThis ? `<div class="shoot-this"><b>이걸 찍으세요</b><span>${esc(m.shootThis)}</span></div>` : ""}
       ${m.tip ? `<p class="small muted" style="margin:6px 0 0"><b>도움말</b> · ${esc(m.tip)}</p>` : ""}
       <div class="photo-rule${s.solemn ? " strong" : ""}">
         <b>인증샷 안내</b>
