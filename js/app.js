@@ -150,7 +150,7 @@ function renderHome() {
           <span class="tile-img">${s.building ? `<img src="${esc(s.building)}" alt="${esc(s.place)} 건물 사진" loading="lazy">` : `<span class="tile-ph">건물 사진</span>`}</span>
           <span class="num">${s.bonus ? "보너스 · " + esc(s.placeSub.split(" · ")[0]) : i + 1}</span>
           <span class="pl">${s.bonus ? "해방 이후의 서대문" : esc(s.place.split("(")[0])}${!s.bonus && s.place.includes("(") ? `<small>(${esc(s.place.split("(")[1])}</small>` : ""}</span>
-          <span class="pe">${esc(s.person)}</span>
+          <span class="pe">${d ? esc(s.person) : "누구를 만나게 될까요?"}</span>
           ${d ? `<span class="seal">${sealText(s)}</span>` : ""}
         </button>`;
       }).join("")}
