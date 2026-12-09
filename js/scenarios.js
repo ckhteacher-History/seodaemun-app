@@ -204,7 +204,7 @@ window.SCENARIOS = [
     personSub: "대한민국 임시정부 주석",
     years: "1876–1949",
     real: true,
-    building: "",
+    building: "images/building-workshop.jpg",
     portrait: "images/kimgu-ai.jpg",
     intro: "공작사는 갇힌 사람들이 하루 종일 강제로 일해야 했던 작업장이에요.",
     dialogue: [
