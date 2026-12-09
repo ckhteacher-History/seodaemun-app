@@ -213,9 +213,9 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .tile.bonus .seal,.seal.gold{border-color:#c9a24a;color:#e9cf8c}
 .level.gold{background:#8a6a1c}
 
-/* 이것을 찾아라 */
+/* 찾아야 할 전시물 */
 .find{margin-top:12px;border-color:#7a2a1f}
-.find-img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin:8px 0}
+.find-img{display:block;width:100%;max-height:320px;object-fit:contain;background:#0d0b0a;border-radius:12px;margin:8px 0}
 .find-ph{aspect-ratio:4/3;margin:8px 0}
 .find-ph svg{width:56px}
 .find-hint{margin:4px 0 0;font-size:15px}

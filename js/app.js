@@ -283,7 +283,7 @@ function vMission(s, rt) {
     <div class="card mission" style="margin-top:12px">
       ${unlocked ? `
       <span class="small muted">인증샷 찍기</span>
-      <p class="small muted" style="margin:6px 0 0"><b>도움말</b> · ${esc(m.tip)}</p>
+      ${m.tip ? `<p class="small muted" style="margin:6px 0 0"><b>도움말</b> · ${esc(m.tip)}</p>` : ""}
       <div class="photo-rule${s.solemn ? " strong" : ""}">
         <b>인증샷 안내</b>
         <ul>
