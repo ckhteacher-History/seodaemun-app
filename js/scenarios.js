@@ -20,13 +20,14 @@
 window.SCENARIOS = [
   {
     id: "hall",
-    place: "전시관",
-    placeSub: "옛 보안과 청사 · 2층 민족저항실",
+    place: "전시관(보안과청사)",
+    seal: "전시관",
+    placeSub: "2층 민족저항실 · 지하",
     person: "한용운",
     personSub: "3·1운동 민족대표, 승려이자 시인",
     years: "1879–1944",
     real: true,
-    building: "",
+    building: "images/building-hall.jpg",
     portrait: "images/hanyongun-ai.jpg",
     intro: "전시관 2층 벽에는 이곳에 갇혔던 독립운동가들의 수형기록표가 빼곡히 붙어 있어요. 그 얼굴들 사이에서 한 사람이 말을 걸어옵니다.",
     dialogue: [

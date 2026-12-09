@@ -39,7 +39,7 @@ const doneCount = () => CORE.filter((s) => state.stations[s.id]?.done).length;
 const bonusDone = () => BONUS.some((s) => state.stations[s.id]?.done);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const nowText = () => { const d = new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
-const sealText = (s) => s.place.length > 3 ? s.place.slice(0, 2) + "<br>" + s.place.slice(2) : s.place;
+const sealText = (s) => { const t = s.seal || s.place; return t.length > 3 ? t.slice(0, 2) + "<br>" + t.slice(2) : t; };
 
 let toastTimer;
 function toast(msg) {
