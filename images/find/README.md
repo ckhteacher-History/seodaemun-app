@@ -10,7 +10,6 @@
 | 12옥사 | 패통 | 이름 맞히기 (ㅍㅌ) | images/find/paetong.jpg |
 | 11옥사 | 감방 문의 감시 구멍 | 쓰임새 맞히기 | images/find/peephole.jpg |
 | 격벽장 | 가운데 간수 감시대 | 쓰임새 맞히기 | images/find/watchtower.jpg |
-| 여옥사 | 8호 감방 | 퀴즈 없음 | images/find/cell8.jpg |
 
 중앙사, 9옥사, 사형장은 '이것을 찾아라' 없이 기존 미션만 있어요.
 
