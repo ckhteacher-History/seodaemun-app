@@ -101,8 +101,7 @@ function renderLogin() {
       <p>이곳을 거쳐 간 독립운동가들이 여러분에게 말을 걸어요. 장소를 골라 그들을 만나고, 퀴즈를 풀고, 인증샷과 한마디를 남겨 주세요.</p>
     </section>
     <div class="goal">
-      <div><b>${C.SUCCESS_COUNT}곳 이상</b><span class="small muted">미션 성공</span></div>
-      <div><b>${CORE.length}곳 모두</b><span class="small muted">퍼펙트</span></div>
+      <div style="grid-column:1/-1"><b>${CORE.length}곳 모두 완료하면</b><span class="small muted">미션 성공</span></div>
     </div>
     ${BONUS.length ? `<p class="small muted" style="text-align:center;margin:8px 0 0">보너스 장소도 있어요. 성공·퍼펙트 개수와는 별개로 특별 도장을 받을 수 있어요.</p>` : ""}
     <form class="card form" id="loginForm" style="margin-top:14px" novalidate>
@@ -134,14 +133,14 @@ function renderLogin() {
 function renderHome() {
   const n = doneCount();
   const pend = queue.length;
-  const msg = n >= CORE.length ? "퍼펙트! 모든 분을 만났어요." : n >= C.SUCCESS_COUNT ? `미션 성공! ${CORE.length - n}곳 더 가면 퍼펙트예요.` : `${C.SUCCESS_COUNT - n}곳 더 완료하면 미션 성공이에요.`;
+  const msg = n >= C.SUCCESS_COUNT ? "미션 성공! 모든 분을 만났어요." : `${C.SUCCESS_COUNT - n}곳 더 완료하면 미션 성공이에요.`;
   view.innerHTML = `
     ${DEMO ? `<div class="demo">테스트 모드예요. 서버 주소가 없어서 기록과 사진이 이 휴대폰에만 남아요.</div>` : ""}
     <div class="home-head">
       <div><p class="small muted" style="margin:0">${esc(nameOf())} 학생의 기록</p><h1>${msg}</h1></div>
     </div>
     <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${CORE.length}" aria-valuenow="${n}"><i style="width:${(n / CORE.length) * 100}%"></i></div>
-    <div class="meter-legend"><span>${n}/${CORE.length}곳</span><span>성공 ${C.SUCCESS_COUNT}곳 · 퍼펙트 ${CORE.length}곳</span></div>
+    <div class="meter-legend"><span>${n}/${CORE.length}곳</span><span>${C.SUCCESS_COUNT}곳 모두 완료하면 미션 성공</span></div>
     ${pend ? `<div class="pending"><span>아직 전송되지 않은 기록이 ${pend}개 있어요.</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
     <div class="grid">
       ${S.map((s, i) => {
@@ -388,8 +387,7 @@ function submit(s, rt) {
   if (!DEMO) flush(true);
 }
 function milestoneText(a, b) {
-  if (a < CORE.length && b >= CORE.length) return "퍼펙트! 여덟 분을 모두 만났어요.";
-  if (a < C.SUCCESS_COUNT && b >= C.SUCCESS_COUNT) return `${C.SUCCESS_COUNT}곳 달성! 미션 성공이에요.`;
+  if (a < C.SUCCESS_COUNT && b >= C.SUCCESS_COUNT) return "미션 성공! 여덟 분을 모두 만났어요.";
   return "";
 }
 
@@ -400,7 +398,7 @@ function vDone(s, rt) {
     <div class="card finish">
       <span class="seal big ${rt.fresh ? "stamp" : ""}${s.bonus ? " gold" : ""}">${sealText(s)}</span>
       <blockquote><b>${esc(s.person)}</b>${fill(s.farewell, s)}</blockquote>
-      ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= CORE.length ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
+      ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= C.SUCCESS_COUNT ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
       <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
       ${(rec.thumbs || (rec.thumb ? [rec.thumb] : [])).map((t) => `<img class="done-photo" src="${t}" alt="내 인증샷">`).join("")}
       <div class="my-letter">${esc(rec.msg || "")}</div>
@@ -416,7 +414,7 @@ function vDone(s, rt) {
 /* ---------- 결과 ---------- */
 function renderResult() {
   const n = doneCount();
-  const lv = n >= CORE.length ? ["perfect", "퍼펙트"] : n >= C.SUCCESS_COUNT ? ["", "미션 성공"] : ["none", `${C.SUCCESS_COUNT - n}곳 남았어요`];
+  const lv = n >= C.SUCCESS_COUNT ? ["perfect", "미션 성공"] : ["none", `${C.SUCCESS_COUNT - n}곳 남았어요`];
   const st = state.student;
   view.innerHTML = `
     <div class="cert">

@@ -10,8 +10,8 @@ window.APP_CONFIG = {
   GRADE: 3,
   CLASS_COUNT: 12,
 
-  // 몇 곳을 완료하면 성공인지
-  SUCCESS_COUNT: 6,
+  // 몇 곳을 완료하면 성공인지 (8곳 모두)
+  SUCCESS_COUNT: 8,
 
   // 인증샷 압축 설정 (긴 변 픽셀, JPEG 품질)
   PHOTO_MAX: 1280,

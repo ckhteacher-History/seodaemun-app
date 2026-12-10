@@ -93,7 +93,6 @@ h1,h2,h3{font-family:"Nanum Myeongjo",serif;font-weight:800;line-height:1.2;marg
 .home-head h1{font-size:24px}
 .meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 4px;position:relative}
 .meter i{display:block;height:100%;background:var(--brick);border-radius:999px;transition:width .5s}
-.meter::after{content:"";position:absolute;top:0;bottom:0;left:75%;width:2px;background:var(--paper)}
 .meter-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

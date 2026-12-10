@@ -13,7 +13,7 @@
 const SHEET_LOG = '제출기록';
 const SHEET_SUM = '학생별현황';
 const FOLDER_NAME = '서대문형무소 인증샷';
-const SUCCESS_COUNT = 6;
+const SUCCESS_COUNT = 8;
 const TOTAL = 8;
 const BONUS_PLACE = '보너스'; // 성공·퍼펙트 개수에서 빠지는 장소
 const HEADERS = ['제출ID', '받은시각', '학년', '반', '번호', '이름', '장소', '인물', '퀴즈(첫시도 정답)', '문항수', '인물에게 한마디', '사진', '사진파일ID', '학생폰 시각'];
@@ -81,7 +81,7 @@ function doPost(e) {
   }
 }
 
-/** 학생별 완료 장소 수와 성공/퍼펙트 여부를 정리합니다. */
+/** 학생별 완료 장소 수와 성공 여부(8곳 모두 완료)를 정리합니다. */
 function refreshSummary() {
   const ss = SpreadsheetApp.getActive();
   const log = ss.getSheetByName(SHEET_LOG);
@@ -99,7 +99,7 @@ function refreshSummary() {
     .sort((a, b) => a.c - b.c || a.n - b.n)
     .map(m => {
       const cnt = Object.keys(m.places).length;
-      return [m.g, m.c, m.n, m.name, cnt, cnt >= TOTAL ? '퍼펙트' : cnt >= SUCCESS_COUNT ? '성공' : '진행 중', m.bonus ? 'O' : '', m.score + ' / ' + m.total, Object.keys(m.places).join(', ')];
+      return [m.g, m.c, m.n, m.name, cnt, cnt >= SUCCESS_COUNT ? '성공' : '진행 중', m.bonus ? 'O' : '', m.score + ' / ' + m.total, Object.keys(m.places).join(', ')];
     });
   sum.clear();
   sum.getRange(1, 1, 1, 9).setValues([['학년', '반', '번호', '이름', '완료 장소 수', '결과', '보너스', '퀴즈 합계', '완료한 장소']])
