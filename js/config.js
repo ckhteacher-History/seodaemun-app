@@ -4,7 +4,7 @@
 window.APP_CONFIG = {
   // Apps Script 웹앱 배포 URL (…/exec 로 끝나는 주소)
   // 비워 두면 '테스트 모드'로 동작하고, 서버에 저장되지 않습니다.
-  GAS_URL: "",
+  GAS_URL: "https://script.google.com/macros/s/AKfycbwOtxu_JeqxS_1grjA1fXU3dztxfueZMjHtvHKpoItooOAjFDpTDb1H_WG8tyFgZ-QE1Q/exec",
 
   // 학년과 반 수
   GRADE: 3,
