@@ -212,7 +212,7 @@ function vTalk(s, rt) {
       ${slot(s.portrait, "일러스트")}
       <div class="chat" id="chat">${rt.log.map((m, i) => { const nw = i >= (rt.newFrom ?? 0) ? " new" : ""; return m.me
         ? `<div class="msg me${nw}">${fill(m.t, s)}</div>`
-        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${m.popup ? `<button type="button" class="zoom msg-pic" data-zoom="${esc(m.popup)}" data-cap="${esc(m.popupCap || "")}" aria-label="사진 크게 보기"><img src="${esc(m.popup)}" alt="${esc(m.popupCap || "사진")}"><span>눌러서 크게 보기</span></button>` : ""}${m.audio ? `<div class="song"><span class="song-lab">${esc(m.audioLabel || "노래 듣기")}</span><audio controls preload="none" src="${esc(m.audio)}"></audio><span class="song-miss" hidden>음원을 준비하고 있어요.</span></div>` : ""}</div>`; }).join("")}</div>
+        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${(m.popup || (m.popupNext && m.popShown)) ? `<button type="button" class="zoom msg-pic" data-zoom="${esc(m.popup || m.popupNext)}" data-cap="${esc(m.popupCap || "")}" aria-label="사진 크게 보기"><img src="${esc(m.popup || m.popupNext)}" alt="${esc(m.popupCap || "사진")}"><span>눌러서 크게 보기</span></button>` : ""}${m.audio ? `<div class="song"><span class="song-lab">${esc(m.audioLabel || "노래 듣기")}</span><audio controls preload="none" src="${esc(m.audio)}"></audio><span class="song-miss" hidden>음원을 준비하고 있어요.</span></div>` : ""}</div>`; }).join("")}</div>
     </div>
     <div class="chat-ctl">${ctl}</div>
     <p class="recon">${s.real ? "대화는 역사 기록을 바탕으로 재구성했어요." : "기록을 바탕으로 만든 가상 인물과의 대화예요."}</p>`;
@@ -227,8 +227,11 @@ function vTalk(s, rt) {
   ctlBtns.forEach((b) => { b.disabled = true; b.classList.add("wait"); });
   clearTimeout(rt.waitTimer);
   rt.waitTimer = setTimeout(() => ctlBtns.forEach((b) => { b.disabled = false; b.classList.remove("wait"); }), C.READ_DELAY ?? 1000);
-  const nb = $("#nextBtn"); if (nb) nb.onclick = () => { rt.newFrom = rt.log.length; pushSay(s, rt); vTalk(s, rt); };
+  // '다음'을 눌렀을 때 사진을 띄우는 대사 (popupNext)
+  const popAfter = () => { const lm = rt.log[rt.log.length - 1]; if (lm && lm.popupNext && !lm.popShown) { lm.popShown = true; setTimeout(() => openLightbox(lm.popupNext, lm.popupCap), 300); } };
+  const nb = $("#nextBtn"); if (nb) nb.onclick = () => { popAfter(); rt.newFrom = rt.log.length; pushSay(s, rt); vTalk(s, rt); };
   view.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+    popAfter();
     const c = next.choices[+b.dataset.c];
     rt.newFrom = rt.log.length; rt.log.push({ me: true, t: c.q }, { t: c.a }); rt.dlg++;
     vTalk(s, rt);
@@ -237,7 +240,7 @@ function vTalk(s, rt) {
 }
 function pushSay(s, rt) {
   const it = s.dialogue[rt.dlg];
-  if (it && it.say) { rt.log.push({ t: it.say, audio: it.audio, audioLabel: it.audioLabel, popup: it.popup, popupCap: it.popupCap }); rt.dlg++; }
+  if (it && it.say) { rt.log.push({ t: it.say, audio: it.audio, audioLabel: it.audioLabel, popup: it.popup, popupNext: it.popupNext, popupCap: it.popupCap }); rt.dlg++; }
 }
 
 function vQuiz(s, rt) {
