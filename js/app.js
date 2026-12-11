@@ -212,12 +212,15 @@ function vTalk(s, rt) {
       ${slot(s.portrait, "일러스트")}
       <div class="chat" id="chat">${rt.log.map((m, i) => { const nw = i >= (rt.newFrom ?? 0) ? " new" : ""; return m.me
         ? `<div class="msg me${nw}">${fill(m.t, s)}</div>`
-        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${m.audio ? `<div class="song"><span class="song-lab">${esc(m.audioLabel || "노래 듣기")}</span><audio controls preload="none" src="${esc(m.audio)}"></audio><span class="song-miss" hidden>음원을 준비하고 있어요.</span></div>` : ""}</div>`; }).join("")}</div>
+        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${m.popup ? `<button type="button" class="zoom msg-pic" data-zoom="${esc(m.popup)}" data-cap="${esc(m.popupCap || "")}" aria-label="사진 크게 보기"><img src="${esc(m.popup)}" alt="${esc(m.popupCap || "사진")}"><span>눌러서 크게 보기</span></button>` : ""}${m.audio ? `<div class="song"><span class="song-lab">${esc(m.audioLabel || "노래 듣기")}</span><audio controls preload="none" src="${esc(m.audio)}"></audio><span class="song-miss" hidden>음원을 준비하고 있어요.</span></div>` : ""}</div>`; }).join("")}</div>
     </div>
     <div class="chat-ctl">${ctl}</div>
     <p class="recon">${s.real ? "대화는 역사 기록을 바탕으로 재구성했어요." : "기록을 바탕으로 만든 가상 인물과의 대화예요."}</p>`;
   const last = view.querySelector(".msg:last-child");
   if (last && rt.log.length > 1) last.scrollIntoView({ block: "center" });
+  // 사진이 붙은 대사가 처음 나오면 사진을 크게 띄움
+  const lastMsg = rt.log[rt.log.length - 1];
+  if (lastMsg && lastMsg.popup && !lastMsg.popShown) { lastMsg.popShown = true; setTimeout(() => openLightbox(lastMsg.popup, lastMsg.popupCap), 400); }
   view.querySelectorAll(".song audio").forEach((au) => au.addEventListener("error", () => { au.hidden = true; au.nextElementSibling.hidden = false; }));
   // 학생이 대사를 읽도록, 새 대사가 나온 뒤 1초 동안은 다음으로 넘어갈 수 없게
   const ctlBtns = view.querySelectorAll(".chat-ctl button");
@@ -234,7 +237,7 @@ function vTalk(s, rt) {
 }
 function pushSay(s, rt) {
   const it = s.dialogue[rt.dlg];
-  if (it && it.say) { rt.log.push({ t: it.say, audio: it.audio, audioLabel: it.audioLabel }); rt.dlg++; }
+  if (it && it.say) { rt.log.push({ t: it.say, audio: it.audio, audioLabel: it.audioLabel, popup: it.popup, popupCap: it.popupCap }); rt.dlg++; }
 }
 
 function vQuiz(s, rt) {
@@ -483,11 +486,18 @@ async function flush(manual) {
 }
 window.addEventListener("online", () => flush(false));
 
+/* ---------- 사진 크게 보기 ---------- */
+function openLightbox(src, cap) {
+  $("#lbImg").src = src;
+  const c = $("#lbCap"); c.textContent = cap || ""; c.hidden = !cap;
+  $("#lightbox").hidden = false;
+}
+
 /* ---------- 공통 이벤트 ---------- */
 document.addEventListener("click", (e) => {
   const z = e.target.closest("[data-zoom]");
-  if (z) { const lb = $("#lightbox"); $("#lbImg").src = z.dataset.zoom; lb.hidden = false; return; }
-  if (e.target.closest("#lightbox")) { $("#lightbox").hidden = true; return; }
+  if (z) { openLightbox(z.dataset.zoom, z.dataset.cap); return; }
+  if (e.target.closest("#lbClose") || e.target.id === "lightbox") { $("#lightbox").hidden = true; return; }
   const g = e.target.closest("[data-go]");
   if (g) go(g.dataset.go);
 });

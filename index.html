@@ -56,8 +56,11 @@
 </div>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="사진 크게 보기">
-  <img id="lbImg" alt="크게 본 사진">
-  <span class="lb-close">닫기 ✕</span>
+  <div class="lb-inner">
+    <img id="lbImg" alt="크게 본 사진">
+    <p class="lb-cap" id="lbCap" hidden></p>
+    <button type="button" class="btn lb-btn" id="lbClose">닫기</button>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>

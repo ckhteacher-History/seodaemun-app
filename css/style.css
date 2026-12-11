@@ -263,10 +263,15 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .example{display:flex;align-items:center;gap:12px;margin-top:12px}
 .ex-thumb{flex:none;width:120px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .ex-thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.lightbox{position:fixed;inset:0;z-index:80;background:#000e;display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lightbox{position:fixed;inset:0;z-index:80;background:#000e;display:grid;place-items:center;padding:16px}
 .lightbox[hidden]{display:none}
-.lightbox img{max-width:100%;max-height:calc(100dvh - 80px);border-radius:8px}
-.lb-close{position:absolute;top:14px;right:16px;color:#fff;font-size:15px}
+.lightbox img{display:block;max-width:100%;max-height:calc(100dvh - 170px);margin:0 auto;border-radius:8px}
+.lb-inner{width:100%;max-width:720px;text-align:center}
+.lb-cap{margin:12px 0 0;color:#ece6df;font-size:15px;line-height:1.5}
+.lb-btn{margin-top:14px;max-width:320px}
+.msg-pic{margin-top:10px;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.msg-pic img{display:block;width:100%;aspect-ratio:16/7;object-fit:cover}
+.msg-pic span{position:absolute;right:8px;bottom:8px;font-size:12px;background:#000a;color:#fff;padding:3px 8px;border-radius:999px}
 
 /* 인증샷 여러 장 */
 .shot{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
