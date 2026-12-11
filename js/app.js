@@ -114,6 +114,7 @@ function renderLogin() {
         <label>번호<input id="fNum" type="number" inputmode="numeric" min="1" max="40" required placeholder="예: 12"></label>
       </div>
       <label>이름<input id="fName" type="text" maxlength="10" autocomplete="off" required placeholder="이름을 입력하세요"></label>
+      <label>참여코드<input id="fCode" type="password" inputmode="numeric" maxlength="10" autocomplete="off" required placeholder="선생님이 알려 준 코드"></label>
       <button class="btn" type="submit">시작하기</button>
     </form>
     <ul class="rules card" style="margin-top:14px">
@@ -130,6 +131,7 @@ function renderLogin() {
     e.preventDefault();
     const cls = $("#fCls").value, num = parseInt($("#fNum").value, 10), name = $("#fName").value.trim();
     if (!cls || !num || num < 1 || num > 40 || !name) { toast("반, 번호, 이름을 모두 정확히 입력해 주세요."); return; }
+    if ($("#fCode").value.trim() !== String(C.JOIN_CODE || "2026")) { toast("참여코드가 맞지 않아요. 선생님께 확인해 주세요."); $("#fCode").value = ""; $("#fCode").focus(); return; }
     ask("이대로 시작할까요?", `${C.GRADE}학년 ${cls}반 ${num}번 ${name}`, () => {
       state.student = { cls: Number(cls), num, name };
       saveState(); go("");
