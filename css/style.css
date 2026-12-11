@@ -292,3 +292,15 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .shoot-this{margin:10px 0 2px;padding:12px 14px;border-radius:12px;background:var(--brick);color:#fff;display:grid;gap:2px}
 .shoot-this b{font-size:13px;opacity:.85}
 .shoot-this span{font-size:17px;font-weight:700;line-height:1.4}
+
+/* 노래 버튼과 팝업 */
+.song-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #7a2a1f;background:var(--brick-soft);color:var(--ink);text-align:left;cursor:pointer}
+.song-btn b{display:block;font-size:14px;color:#e08a76}
+.song-btn small{font-size:12px;color:var(--mute)}
+.song-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brick);color:#fff;font-size:14px;flex:none}
+.song-pop{position:fixed;inset:0;z-index:85;background:#000e;display:grid;place-items:center;padding:16px}
+.song-pop[hidden]{display:none}
+.song-box{width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--paper);border:1px solid #4a1a12;border-radius:var(--r);padding:22px 18px;text-align:center}
+.song-box h2{font-size:20px;margin-bottom:14px}
+.song-box audio{width:100%}
+.song-lyrics{white-space:pre-line;font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:16px;line-height:1.9;color:#ddd4ca;margin:18px 0}

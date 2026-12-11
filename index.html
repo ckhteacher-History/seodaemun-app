@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612111211">
+<link rel="stylesheet" href="css/style.css?v=202612111312">
 </head>
 <body>
 
@@ -55,6 +55,16 @@
   </div>
 </div>
 
+<div class="song-pop" id="songPop" hidden role="dialog" aria-modal="true" aria-labelledby="songTitle">
+  <div class="song-box">
+    <h2 id="songTitle"></h2>
+    <audio id="songAudio" controls preload="none"></audio>
+    <p class="song-miss" id="songMiss" hidden>음원을 준비하고 있어요.</p>
+    <div class="song-lyrics" id="songLyrics"></div>
+    <button type="button" class="btn" id="songClose">닫기</button>
+  </div>
+</div>
+
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="사진 크게 보기">
   <div class="lb-inner">
     <img id="lbImg" alt="크게 본 사진">
@@ -65,8 +75,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/config.js?v=202612111211"></script>
-<script src="js/scenarios.js?v=202612111211"></script>
-<script src="js/app.js?v=202612111211"></script>
+<script src="js/config.js?v=202612111312"></script>
+<script src="js/scenarios.js?v=202612111312"></script>
+<script src="js/app.js?v=202612111312"></script>
 </body>
 </html>
