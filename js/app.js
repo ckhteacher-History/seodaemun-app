@@ -432,8 +432,115 @@ function renderResult() {
       ${bonusDone() ? `<div class="bonus-seal"><span class="seal">보너스</span><span>해방 이후, 민주화운동의 이야기까지 들었습니다.</span></div>` : ""}
       <p class="small muted">${esc(nowText().slice(0, 10))}</p>
     </div>
-    <p class="small muted" style="text-align:center">이 화면을 캡처해 두어도 좋아요.</p>
-    <button class="btn" type="button" data-go="">장소 목록으로</button>`;
+    ${n >= C.SUCCESS_COUNT ? `
+    <section class="album card">
+      <h2>나의 기록 앨범</h2>
+      <p class="small muted" style="margin:4px 0 12px">8곳에서 찍은 인증샷과 남긴 한마디를 한 장의 이미지로 모았어요.</p>
+      <div id="albumWrap" class="album-wrap"><p class="locked">앨범 이미지를 만드는 중이에요…</p></div>
+      <div class="btns" style="margin-top:12px">
+        <a class="btn" id="albumSave" download="서대문형무소_기록앨범.jpg" href="#" hidden>이미지 저장하기</a>
+        <button class="btn ghost" type="button" id="albumShare" hidden>공유·사진 앱에 저장</button>
+        <button class="btn" type="button" id="albumSend" hidden>선생님께 앨범 제출하기</button>
+      </div>
+      <p class="small muted" id="albumHint" style="text-align:center;margin:8px 0 0" hidden>저장이 안 되면 위 이미지를 길게 눌러 '이미지 저장'을 선택하세요.</p>
+      <p class="status" id="albumStatus" style="text-align:center"></p>
+    </section>` : `<p class="small muted" style="text-align:center">8곳을 모두 완료하면 '나의 기록 앨범'을 이미지로 저장하고 제출할 수 있어요.</p>`}
+    <button class="btn" type="button" data-go="" style="margin-top:14px">장소 목록으로</button>`;
+  if (n >= C.SUCCESS_COUNT) buildAlbum();
+}
+
+/* ---------- 기록 앨범 이미지 ---------- */
+const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function wrapText(ctx, text, maxW) {
+  const lines = []; let line = "";
+  for (const ch of String(text).replace(/\s+/g, " ")) {
+    const t = line + ch;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = ch.trim() ? ch : ""; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function cover(ctx, img, x, y, w, h) {
+  const k = Math.max(w / img.width, h / img.height), sw = w / k, sh = h / k;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+async function buildAlbum() {
+  try { await document.fonts.ready; } catch (e) {}
+  const st = state.student, W = 1080, P = 48, G = 24, CW = (W - P * 2 - G) / 2, PH = 300, TH = 250, CH = PH + TH;
+  const rows = Math.ceil(CORE.length / 2), H = 300 + rows * (CH + G) + 90;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  const serif = '"Nanum Myeongjo", serif', sans = '"Noto Sans KR", sans-serif';
+  ctx.fillStyle = "#16120f"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#5a2017"; ctx.fillRect(0, 0, W, 10);
+  ctx.textAlign = "center"; ctx.fillStyle = "#c98a78"; ctx.font = `500 26px ${sans}`;
+  ctx.fillText("서대문형무소 현장체험학습 기록 앨범", W / 2, 82);
+  ctx.fillStyle = "#f1e9e0"; ctx.font = `800 58px ${serif}`;
+  ctx.fillText("서대문형무소에서 만난 사람들", W / 2, 160);
+  ctx.fillStyle = "#ddd4ca"; ctx.font = `700 32px ${sans}`;
+  ctx.fillText(`${C.GRADE}학년 ${st.cls}반 ${st.num}번 ${st.name}`, W / 2, 225);
+  ctx.fillStyle = "#8f857d"; ctx.font = `400 22px ${sans}`;
+  ctx.fillText(nowText().slice(0, 10), W / 2, 262);
+  for (let i = 0; i < CORE.length; i++) {
+    const s = CORE[i], rec = state.stations[s.id] || {};
+    const x = P + (i % 2) * (CW + G), y = 300 + Math.floor(i / 2) * (CH + G);
+    ctx.fillStyle = "#221d18"; ctx.fillRect(x, y, CW, CH);
+    const thumbs = rec.thumbs || (rec.thumb ? [rec.thumb] : []);
+    const imgs = (await Promise.all(thumbs.map(loadImg))).filter(Boolean);
+    if (imgs.length) {
+      const w = CW / imgs.length;
+      imgs.forEach((im, k) => cover(ctx, im, x + k * w, y, w - (k < imgs.length - 1 ? 4 : 0), PH));
+    } else { ctx.fillStyle = "#2b2420"; ctx.fillRect(x, y, CW, PH); }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#e08a76"; ctx.font = `700 22px ${sans}`;
+    ctx.fillText(`${i + 1}. ${s.place}`, x + 20, y + PH + 38);
+    ctx.fillStyle = "#f1e9e0"; ctx.font = `800 28px ${serif}`;
+    ctx.fillText(`${s.messageTo || s.person}`, x + 20, y + PH + 78);
+    ctx.fillStyle = "#ddd4ca"; ctx.font = `400 21px ${sans}`;
+    const lines = wrapText(ctx, rec.msg || "", CW - 40);
+    const maxL = 5;
+    lines.slice(0, maxL).forEach((ln, k) => ctx.fillText(k === maxL - 1 && lines.length > maxL ? ln.slice(0, -1) + "…" : ln, x + 20, y + PH + 118 + k * 30));
+    ctx.save(); ctx.translate(x + CW - 52, y + 52); ctx.rotate(-0.2);
+    ctx.strokeStyle = "#d2402f"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#d2402f"; ctx.textAlign = "center"; ctx.font = `800 17px ${serif}`;
+    const t = s.seal || s.place; ctx.fillText(t.length > 3 ? t.slice(0, 2) : t, 0, t.length > 3 ? -2 : 6);
+    if (t.length > 3) ctx.fillText(t.slice(2), 0, 18);
+    ctx.restore();
+  }
+  ctx.textAlign = "center"; ctx.fillStyle = "#8f857d"; ctx.font = `400 20px ${sans}`;
+  ctx.fillText(C.CREDIT ? `만든 사람 · ${C.CREDIT}` : "", W / 2, H - 36);
+  const url = cv.toDataURL("image/jpeg", 0.82);
+  albumData = url;
+  const wrap = $("#albumWrap"); if (!wrap) return;
+  wrap.innerHTML = `<img src="${url}" alt="나의 기록 앨범 이미지">`;
+  const fname = `서대문형무소_기록앨범_${st.cls}반_${st.num}번_${st.name}.jpg`;
+  const sv = $("#albumSave"); sv.href = url; sv.download = fname; sv.hidden = false;
+  $("#albumHint").hidden = false;
+  const sh = $("#albumShare");
+  try {
+    const blob = await (await fetch(url)).blob();
+    const file = new File([blob], fname, { type: "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      sh.hidden = false;
+      sh.onclick = () => navigator.share({ files: [file], title: "서대문형무소 기록 앨범" }).catch(() => {});
+    }
+  } catch (e) {}
+  const sb = $("#albumSend"), stat = $("#albumStatus");
+  sb.hidden = false;
+  if (state.albumSent) { sb.textContent = "앨범 다시 제출하기"; stat.textContent = DEMO ? "테스트 모드: 제출 기록이 이 휴대폰에만 남아요." : "선생님께 제출 완료!"; stat.className = "status ok"; }
+  sb.onclick = () => submitAlbum();
+}
+let albumData = "";
+function submitAlbum() {
+  if (!albumData) return;
+  const st = state.student;
+  const item = { type: "album", id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name, image: albumData.split(",")[1], mime: "image/jpeg", clientTime: nowText() };
+  state.albumSent = true; state.albumQid = item.id; saveState();
+  const stat = $("#albumStatus");
+  if (DEMO) { stat.textContent = "테스트 모드: 제출 기록이 이 휴대폰에만 남아요."; stat.className = "status ok"; return; }
+  queue.push(item); saveQueue();
+  stat.textContent = "제출하는 중이에요…"; stat.className = "status wait";
+  flush(true);
 }
 
 /* ---------- 사진 압축 ---------- */
@@ -449,7 +556,7 @@ function compress(file) {
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
         return cv.toDataURL("image/jpeg", q);
       };
-      const out = { data: draw(C.PHOTO_MAX, C.PHOTO_QUALITY), thumb: draw(360, 0.6) };
+      const out = { data: draw(C.PHOTO_MAX, C.PHOTO_QUALITY), thumb: draw(560, 0.7) };
       URL.revokeObjectURL(url); res(out);
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
@@ -470,6 +577,7 @@ async function flush(manual) {
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || "server");
       queue.shift(); saveQueue();
+      if (item.type === "album") { const el2 = $("#albumStatus"); if (el2) { el2.textContent = "선생님께 제출 완료!"; el2.className = "status ok"; } continue; }
       const rec = state.stations[item.stationId];
       if (rec && rec.qid === item.id) { rec.sent = true; saveState(); }
       const el = $("#sendStatus");
