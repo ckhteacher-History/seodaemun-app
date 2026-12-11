@@ -491,15 +491,29 @@ window.addEventListener("online", () => flush(false));
 /* ---------- 노래 팝업 ---------- */
 function openSong(m) {
   if (!m) return;
-  const au = $("#songAudio");
+  const au = $("#songAudio"), vb = $("#songVideo"), yt = $("#songYt");
   $("#songTitle").textContent = m.audioLabel || "노래";
   $("#songLyrics").textContent = m.lyrics || "";
-  $("#songMiss").hidden = true; au.hidden = false;
-  if (au.getAttribute("src") !== m.audio) au.src = m.audio;
-  au.onerror = () => { au.hidden = true; $("#songMiss").hidden = false; };
+  $("#songMiss").hidden = true;
+  if (m.video) {
+    // 유튜브 영상으로 재생
+    au.hidden = true; au.pause();
+    vb.hidden = false;
+    vb.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.video)}?rel=0&playsinline=1" title="${esc(m.audioLabel || "영상")}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    yt.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(m.video); yt.hidden = false;
+  } else {
+    vb.hidden = true; vb.innerHTML = ""; yt.hidden = true;
+    au.hidden = false;
+    if (au.getAttribute("src") !== m.audio) au.src = m.audio;
+    au.onerror = () => { au.hidden = true; $("#songMiss").hidden = false; };
+  }
   $("#songPop").hidden = false;
 }
-$("#songClose").onclick = () => { const au = $("#songAudio"); au.pause(); $("#songPop").hidden = true; };
+$("#songClose").onclick = () => {
+  $("#songAudio").pause();
+  $("#songVideo").innerHTML = "";   // 창을 닫으면 영상도 멈춤
+  $("#songPop").hidden = true;
+};
 
 /* ---------- 사진 크게 보기 ---------- */
 function openLightbox(src, cap) {
