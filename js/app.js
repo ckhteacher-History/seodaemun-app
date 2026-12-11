@@ -7,6 +7,9 @@ const BONUS = S.filter((s) => s.bonus);
 const KEY = "sdm_state_v1";
 const QKEY = "sdm_queue_v1";
 const DEMO = !C.GAS_URL;
+const ADMIN_PW = "3927";            // 관리자 모드 비밀번호
+const isAdmin = () => !!(state && state.admin);
+const offline = () => DEMO || isAdmin();   // 관리자 모드에서는 서버로 보내지 않음
 const $ = (s, r = document) => r.querySelector(s);
 const view = $("#view");
 
@@ -72,7 +75,8 @@ function render() {
   $("#credit").textContent = C.CREDIT ? `만든 사람 · ${C.CREDIT}` : "";
   if (!state.student) { top.hidden = true; $("#resetBtn").hidden = true; renderLogin(); return; }
   top.hidden = false; $("#resetBtn").hidden = false;
-  $("#meName").textContent = `${state.student.cls}반 ${state.student.num}번 ${state.student.name}`;
+  $("#meName").textContent = isAdmin() ? "관리자 모드" : `${state.student.cls}반 ${state.student.num}번 ${state.student.name}`;
+  $("#adminBar").hidden = !isAdmin();
   $("#meDone").textContent = doneCount();
   $("#meTotal").textContent = CORE.length;
   renderMap(h);
@@ -117,7 +121,11 @@ function renderLogin() {
       <li>이곳은 많은 분이 고통받고 목숨을 잃은 곳이에요. 큰 소리, 뛰기, 장난스러운 사진은 삼가요.</li>
       <li>인증샷은 장소만 찍어도 되고, 내 얼굴이 나와도 괜찮아요. 다만 장난스러운 사진이 아니라 엄숙한 마음으로 찍어요.</li>
       <li>다른 관람객의 얼굴이 크게 나오지 않게 찍어 주세요.</li>
-    </ul>`;
+    </ul>
+    <p style="text-align:center;margin:18px 0 0"><button type="button" class="link" id="adminBtn">관리자 모드</button></p>`;
+  $("#adminBtn").onclick = () => {
+    const m = $("#adminModal"); m.hidden = false; $("#adminPw").value = ""; $("#adminPw").focus();
+  };
   $("#loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const cls = $("#fCls").value, num = parseInt($("#fNum").value, 10), name = $("#fName").value.trim();
@@ -220,14 +228,14 @@ function vTalk(s, rt) {
   if (last && rt.log.length > 1) last.scrollIntoView({ block: "center" });
   // 사진이 붙은 대사가 처음 나오면 사진을 크게 띄움
   const lastMsg = rt.log[rt.log.length - 1];
-  if (lastMsg && lastMsg.popup && !lastMsg.popShown) { lastMsg.popShown = true; setTimeout(() => openLightbox(lastMsg.popup, lastMsg.popupCap), 400); }
+  if (lastMsg && lastMsg.popup && !lastMsg.popShown) { lastMsg.popShown = true; setTimeout(() => { if ($("#chat")) openLightbox(lastMsg.popup, lastMsg.popupCap); }, 400); }
   view.querySelectorAll("[data-song]").forEach((b) => b.onclick = () => openSong(rt.log[+b.dataset.song]));
-  if (lastMsg && lastMsg.audio && !lastMsg.songShown) { lastMsg.songShown = true; setTimeout(() => openSong(lastMsg), 400); }
+  if (lastMsg && lastMsg.audio && !lastMsg.songShown) { lastMsg.songShown = true; setTimeout(() => { if ($("#chat")) openSong(lastMsg); }, 400); }
   // 학생이 대사를 읽도록, 새 대사가 나온 뒤 1초 동안은 다음으로 넘어갈 수 없게
   const ctlBtns = view.querySelectorAll(".chat-ctl button");
   ctlBtns.forEach((b) => { b.disabled = true; b.classList.add("wait"); });
   clearTimeout(rt.waitTimer);
-  rt.waitTimer = setTimeout(() => ctlBtns.forEach((b) => { b.disabled = false; b.classList.remove("wait"); }), C.READ_DELAY ?? 1000);
+  rt.waitTimer = setTimeout(() => ctlBtns.forEach((b) => { b.disabled = false; b.classList.remove("wait"); }), isAdmin() ? 0 : (C.READ_DELAY ?? 1000));
   // '다음'을 눌렀을 때 사진을 띄우는 대사 (popupNext)
   const popAfter = () => { const lm = rt.log[rt.log.length - 1]; if (lm && lm.popupNext && !lm.popShown) { lm.popShown = true; setTimeout(() => openLightbox(lm.popupNext, lm.popupCap), 300); } };
   const nb = $("#nextBtn"); if (nb) nb.onclick = () => { popAfter(); rt.newFrom = rt.log.length; pushSay(s, rt); vTalk(s, rt); };
@@ -257,7 +265,7 @@ function vQuiz(s, rt) {
       }).join("")}</div>
       ${rt.qSolved ? `<div class="explain">${esc(q.explain)}</div>` : ""}
     </div>
-    ${rt.qSolved ? `<button class="btn" type="button" id="qNext" style="margin-top:14px">${last ? "인증샷 미션으로" : "다음 문제"}</button>` : ""}`;
+    ${rt.qSolved || isAdmin() ? `<button class="btn" type="button" id="qNext" style="margin-top:14px">${isAdmin() && !rt.qSolved ? "[관리자] 건너뛰기" : last ? "인증샷 미션으로" : "다음 문제"}</button>` : ""}`;
   view.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
     const i = +b.dataset.o;
     if (i === q.answer) { if (!rt.qWrong.length) rt.firstRight++; rt.qSolved = true; }
@@ -278,7 +286,7 @@ function vMission(s, rt) {
   const shots = m.shots && m.shots.length ? m.shots : [{}];
   if (!rt.photos) rt.photos = [];
   const allShot = shots.every((_, n) => rt.photos[n]);
-  const unlocked = !needQuiz || rt.findSolved;
+  const unlocked = !needQuiz || rt.findSolved || isAdmin();
   const findCard = f ? `
     <div class="card find">
       ${f.photo ? `<button type="button" class="zoom" data-zoom="${esc(f.photo)}" aria-label="사진 크게 보기"><img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물"></button>` : ""}
@@ -332,7 +340,7 @@ function vMission(s, rt) {
       </div>`).join("")}`
       : `<p class="locked">위 퀴즈를 맞히면 인증샷을 올릴 수 있어요.</p>`}
     </div>
-    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${allShot && unlocked ? "" : "disabled"}>한마디 쓰러 가기</button>`;
+    <button class="btn" type="button" id="mNext" style="margin-top:14px" ${(allShot && unlocked) || isAdmin() ? "" : "disabled"}>${isAdmin() && !allShot ? "[관리자] 사진 없이 다음으로" : "한마디 쓰러 가기"}</button>`;
   view.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
     const i = +b.dataset.f;
     if (i === f.answer) rt.findSolved = true;
@@ -355,7 +363,11 @@ function vMission(s, rt) {
     try { toast("사진을 준비하고 있어요…"); rt.photos[+pin.dataset.shot] = await compress(file); $("#toast").classList.remove("show"); const y = window.scrollY; vMission(s, rt); window.scrollTo(0, y); }
     catch (err) { toast("이 사진은 열 수 없어요. 카메라로 다시 찍어 주세요."); }
   });
-  $("#mNext").onclick = () => setStep(s, rt, "letter");
+  $("#mNext").onclick = async () => {
+    try { if (isAdmin()) for (let n = 0; n < shots.length; n++) if (!rt.photos[n]) rt.photos[n] = await samplePhoto(s, n); }
+    catch (e) { toast("샘플 사진을 만들지 못했어요."); return; }
+    setStep(s, rt, "letter");
+  };
 }
 
 function vLetter(s, rt) {
@@ -367,13 +379,14 @@ function vLetter(s, rt) {
     </div>
     <button class="btn" type="button" id="sendBtn" style="margin-top:14px">제출하고 도장 받기</button>`;
   const ta = $("#msgIn"), cnt = $("#cnt"), btn = $("#sendBtn");
-  const upd = () => { rt.msg = ta.value; const n = ta.value.trim().length; cnt.textContent = n; btn.disabled = n < C.MESSAGE_MIN; };
+  const upd = () => { rt.msg = ta.value; const n = ta.value.trim().length; cnt.textContent = n; btn.disabled = n < C.MESSAGE_MIN && !isAdmin(); };
   ta.oninput = upd; upd();
   btn.onclick = () => submit(s, rt);
 }
 
 function submit(s, rt) {
   const st = state.student;
+  if (isAdmin() && rt.msg.trim().length < C.MESSAGE_MIN) rt.msg = `[관리자 테스트] ${s.messageTo} 남기는 한마디 예시입니다.`;
   const item = {
     id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name,
     stationId: s.id, place: s.place, person: s.person,
@@ -383,13 +396,13 @@ function submit(s, rt) {
   };
   const before = doneCount();
   const wasBonus = !!s.bonus;
-  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photos[0].thumb, thumbs: rt.photos.map((p) => p.thumb), sent: DEMO, at: item.clientTime, qid: item.id };
+  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photos[0].thumb, thumbs: rt.photos.map((p) => p.thumb), sent: offline(), at: item.clientTime, qid: item.id };
   saveState();
-  if (!DEMO) { queue.push(item); saveQueue(); }
+  if (!offline()) { queue.push(item); saveQueue(); }
   rt.fresh = true; rt.milestone = wasBonus ? "보너스 도장을 받았어요!" : milestoneText(before, doneCount());
   setStep(s, rt, "done");
   $("#meDone").textContent = doneCount();
-  if (!DEMO) flush(true);
+  if (!offline()) flush(true);
 }
 function milestoneText(a, b) {
   if (a < C.SUCCESS_COUNT && b >= C.SUCCESS_COUNT) return "미션 성공! 여덟 분을 모두 만났어요.";
@@ -404,7 +417,7 @@ function vDone(s, rt) {
       <span class="seal big ${rt.fresh ? "stamp" : ""}${s.bonus ? " gold" : ""}">${sealText(s)}</span>
       <blockquote><b>${esc(s.person)}</b>${fill(s.farewell, s)}</blockquote>
       ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= C.SUCCESS_COUNT ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
-      <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
+      <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${isAdmin() ? "관리자 모드: 서버로 보내지 않았어요." : DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
       ${(rec.thumbs || (rec.thumb ? [rec.thumb] : [])).map((t) => `<img class="done-photo" src="${t}" alt="내 인증샷">`).join("")}
       <div class="my-letter">${esc(rec.msg || "")}</div>
       <p class="small muted">퀴즈 ${(rec.score ?? 0) >= (rec.total ?? 1) ? "한 번에 정답!" : "다시 도전해서 정답!"}</p>
@@ -537,7 +550,7 @@ function submitAlbum() {
   const item = { type: "album", id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name, image: albumData.split(",")[1], mime: "image/jpeg", clientTime: nowText() };
   state.albumSent = true; state.albumQid = item.id; saveState();
   const stat = $("#albumStatus");
-  if (DEMO) { stat.textContent = "테스트 모드: 제출 기록이 이 휴대폰에만 남아요."; stat.className = "status ok"; return; }
+  if (offline()) { stat.textContent = isAdmin() ? "관리자 모드: 실제로 제출하지는 않았어요." : "테스트 모드: 제출 기록이 이 휴대폰에만 남아요."; stat.className = "status ok"; return; }
   queue.push(item); saveQueue();
   stat.textContent = "제출하는 중이에요…"; stat.className = "status wait";
   flush(true);
@@ -619,6 +632,59 @@ function openLightbox(src, cap) {
   const c = $("#lbCap"); c.textContent = cap || ""; c.hidden = !cap;
   $("#lightbox").hidden = false;
 }
+
+/* ---------- 관리자 모드 ---------- */
+// 사진 대신 쓸 샘플 이미지 (홈 화면 건물 사진 + 장소 이름)
+async function samplePhoto(s, n) {
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  const mk = (w, h) => {
+    cv.width = w; cv.height = h;
+    ctx.fillStyle = "#3a211b"; ctx.fillRect(0, 0, w, h);
+    if (img) cover(ctx, img, 0, 0, w, h);
+    ctx.fillStyle = "#000a"; ctx.fillRect(0, h - h * 0.2, w, h * 0.2);
+    ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(h * 0.08)}px "Noto Sans KR", sans-serif`; ctx.textAlign = "center";
+    ctx.fillText(`[샘플] ${s.place}${n ? " " + (n + 1) : ""}`, w / 2, h - h * 0.07);
+    return cv.toDataURL("image/jpeg", 0.7);
+  };
+  let img = await loadImg(s.building || (s.mission && s.mission.example) || "");
+  try { return { data: mk(1024, 768), thumb: mk(560, 420) }; }
+  catch (e) { img = null; return { data: mk(1024, 768), thumb: mk(560, 420) }; }   // 사진을 그릴 수 없으면 글자만
+}
+async function adminCompleteAll() {
+  toast("8곳을 완료 처리하는 중이에요…");
+  for (const s of CORE) {
+    if (state.stations[s.id]?.done) continue;
+    const shots = s.mission.shots && s.mission.shots.length ? s.mission.shots : [{}];
+    const thumbs = []; for (let n = 0; n < shots.length; n++) thumbs.push((await samplePhoto(s, n)).thumb);
+    state.stations[s.id] = { done: true, score: s.quiz.length, total: s.quiz.length, msg: `[관리자 테스트] ${s.messageTo} 남기는 한마디 예시입니다. 앨범에서 글이 어떻게 보이는지 확인하는 문장이에요.`, thumb: thumbs[0], thumbs, sent: true, at: nowText(), qid: "admin" };
+    if (runtime[s.id]) runtime[s.id].step = "done";
+  }
+  saveState(); go("result");
+}
+function adminReset() {
+  ask("진행 기록을 초기화할까요?", "관리자 모드는 그대로 두고, 8곳의 진행 기록만 지워요.", () => {
+    state.stations = {}; state.albumSent = false; saveState();
+    Object.keys(runtime).forEach((k) => delete runtime[k]);
+    go("");
+  });
+}
+$("#adminDone").onclick = adminCompleteAll;
+$("#adminReset").onclick = adminReset;
+$("#adminOff").onclick = () => ask("관리자 모드를 끌까요?", "관리자 진행 기록도 함께 지워지고 처음 화면으로 돌아가요.", () => {
+  state = { student: null, stations: {} }; saveState();
+  Object.keys(runtime).forEach((k) => delete runtime[k]);
+  go("");
+});
+$("#adminGo").onclick = () => {
+  if ($("#adminPw").value.trim() === ADMIN_PW) {
+    $("#adminModal").hidden = true;
+    state = { student: { cls: 0, num: 0, name: "관리자" }, stations: {}, admin: true }; saveState();
+    Object.keys(runtime).forEach((k) => delete runtime[k]);
+    toast("관리자 모드로 들어왔어요."); go("");
+  } else toast("비밀번호가 맞지 않아요.");
+};
+$("#adminPw").onkeydown = (e) => { if (e.key === "Enter") $("#adminGo").click(); };
+$("#adminCancel").onclick = () => { $("#adminModal").hidden = true; };
 
 /* ---------- 공통 이벤트 ---------- */
 document.addEventListener("click", (e) => {
