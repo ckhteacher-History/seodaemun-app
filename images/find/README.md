@@ -7,7 +7,7 @@
 | 장소 | 찾을 전시물 | 퀴즈 | 파일 이름 (예) |
 |---|---|---|---|
 | 전시관 | 전국 의병전쟁 거의도, 수형기록표 벽 (인증샷 2장) | 퀴즈 없음 | images/find/hall-uibyeong-map.jpg, hall-record-wall.jpg |
-| 12옥사 | 패통 | 이름 맞히기 (ㅍㅌ) | images/find/paetong.jpg |
+| 12옥사 | 징벌방(먹방) | 일명 맞히기 (주관식, ㅁㅂ) | 사진 없음 (설명만) |
 | 11옥사 | 감방 문의 감시 구멍 | 쓰임새 맞히기 | images/find/peephole.jpg |
 | 격벽장 | 가운데 간수 감시대 | 쓰임새 맞히기 | images/find/watchtower.jpg |
 

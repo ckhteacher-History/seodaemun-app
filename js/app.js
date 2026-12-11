@@ -280,9 +280,7 @@ function vMission(s, rt) {
   const unlocked = !needQuiz || rt.findSolved;
   const findCard = f ? `
     <div class="card find">
-      ${f.photo
-        ? `<button type="button" class="zoom" data-zoom="${esc(f.photo)}" aria-label="사진 크게 보기"><img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물"></button>`
-        : `<div class="ph find-ph">${CAM}<span class="ph-lab">찾아야 할 전시물 사진 자리</span></div>`}
+      ${f.photo ? `<button type="button" class="zoom" data-zoom="${esc(f.photo)}" aria-label="사진 크게 보기"><img class="find-img" src="${esc(f.photo)}" alt="찾아야 할 전시물"></button>` : ""}
       <p class="find-hint"><b>힌트</b> · ${esc(f.hint)}</p>
       ${needQuiz ? `
         <div class="q-text" style="font-size:17px;margin:12px 0 10px">${esc(f.q)}</div>
@@ -331,7 +329,7 @@ function vMission(s, rt) {
         </label>
         ${rt.photos[n] ? `<p class="small muted" style="text-align:center;margin:8px 0 0">사진을 다시 누르면 바꿀 수 있어요.</p>` : ""}
       </div>`).join("")}`
-      : `<p class="locked">위 전시물을 찾아 퀴즈를 맞히면 인증샷을 올릴 수 있어요.</p>`}
+      : `<p class="locked">위 퀴즈를 맞히면 인증샷을 올릴 수 있어요.</p>`}
     </div>
     <button class="btn" type="button" id="mNext" style="margin-top:14px" ${allShot && unlocked ? "" : "disabled"}>한마디 쓰러 가기</button>`;
   view.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
