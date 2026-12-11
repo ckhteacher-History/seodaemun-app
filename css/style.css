@@ -322,3 +322,5 @@ a.btn[hidden]{display:none}
 .admin-bar b{margin-right:auto}
 .admin-bar button{background:#0003;border:1px solid #ffe7a366;color:#ffe7a3;border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:32px}
 .admin-pw{width:100%;min-height:50px;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper2);font-size:18px;letter-spacing:.2em;text-align:center}
+
+.rules li.must{color:#f3d38a}
