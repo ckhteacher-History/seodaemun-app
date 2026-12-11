@@ -212,7 +212,7 @@ function vTalk(s, rt) {
       ${slot(s.portrait, "일러스트")}
       <div class="chat" id="chat">${rt.log.map((m, i) => { const nw = i >= (rt.newFrom ?? 0) ? " new" : ""; return m.me
         ? `<div class="msg me${nw}">${fill(m.t, s)}</div>`
-        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${(m.popup || (m.popupNext && m.popShown)) ? `<button type="button" class="zoom msg-pic" data-zoom="${esc(m.popup || m.popupNext)}" data-cap="${esc(m.popupCap || "")}" aria-label="사진 크게 보기"><img src="${esc(m.popup || m.popupNext)}" alt="${esc(m.popupCap || "사진")}"><span>눌러서 크게 보기</span></button>` : ""}${m.audio ? `<button type="button" class="song-btn" data-song="${rt.log.indexOf(m)}"><span class="song-ico" aria-hidden="true">▶</span><span><b>${esc(m.audioLabel || "노래 듣기")}</b><small>눌러서 듣고 가사 보기</small></span></button>` : ""}</div>`; }).join("")}</div>
+        : `<div class="msg${nw}${/^'.*'$/.test(m.t) ? " poem" : ""}"><span class="who">${esc(s.person)}</span>${fill(m.t, s)}${(m.popup || (m.popupNext && m.popShown)) ? `<button type="button" class="zoom msg-pic" data-zoom="${esc(m.popup || m.popupNext)}" data-cap="${esc(m.popupCap || "")}" aria-label="사진 크게 보기"><img src="${esc(m.popup || m.popupNext)}" alt="${esc(m.popupCap || "사진")}"><span>눌러서 크게 보기</span></button>` : ""}${m.audio ? `<button type="button" class="song-btn" data-song="${rt.log.indexOf(m)}"><span class="song-ico" aria-hidden="true">▶</span><span><b>${esc(m.audioLabel || "노래 듣기")}</b><small>눌러서 영상과 가사 보기</small></span></button>` : ""}</div>`; }).join("")}</div>
     </div>
     <div class="chat-ctl">${ctl}</div>
     <p class="recon">${s.real ? "대화는 역사 기록을 바탕으로 재구성했어요." : "기록을 바탕으로 만든 가상 인물과의 대화예요."}</p>`;
@@ -241,7 +241,7 @@ function vTalk(s, rt) {
 }
 function pushSay(s, rt) {
   const it = s.dialogue[rt.dlg];
-  if (it && it.say) { rt.log.push({ t: it.say, audio: it.audio, audioLabel: it.audioLabel, lyrics: it.lyrics, popup: it.popup, popupNext: it.popupNext, popupCap: it.popupCap }); rt.dlg++; }
+  if (it && it.say) { rt.log.push({ t: it.say, audio: it.video ? true : undefined, video: it.video, audioLabel: it.audioLabel, lyrics: it.lyrics, popup: it.popup, popupNext: it.popupNext, popupCap: it.popupCap }); rt.dlg++; }
 }
 
 function vQuiz(s, rt) {
@@ -490,27 +490,17 @@ window.addEventListener("online", () => flush(false));
 
 /* ---------- 노래 팝업 ---------- */
 function openSong(m) {
-  if (!m) return;
-  const au = $("#songAudio"), vb = $("#songVideo"), yt = $("#songYt");
+  if (!m || !m.video) return;
+  const vb = $("#songVideo"), yt = $("#songYt");
   $("#songTitle").textContent = m.audioLabel || "노래";
   $("#songLyrics").textContent = m.lyrics || "";
-  $("#songMiss").hidden = true;
-  if (m.video) {
-    // 유튜브 영상으로 재생
-    au.hidden = true; au.pause();
-    vb.hidden = false;
-    vb.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.video)}?rel=0&playsinline=1" title="${esc(m.audioLabel || "영상")}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    yt.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(m.video); yt.hidden = false;
-  } else {
-    vb.hidden = true; vb.innerHTML = ""; yt.hidden = true;
-    au.hidden = false;
-    if (au.getAttribute("src") !== m.audio) au.src = m.audio;
-    au.onerror = () => { au.hidden = true; $("#songMiss").hidden = false; };
-  }
+  // 유튜브 영상을 웹앱 안에서 바로 재생
+  vb.hidden = false;
+  vb.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.video)}?rel=0&playsinline=1" title="${esc(m.audioLabel || "영상")}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  yt.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(m.video); yt.hidden = false;
   $("#songPop").hidden = false;
 }
 $("#songClose").onclick = () => {
-  $("#songAudio").pause();
   $("#songVideo").innerHTML = "";   // 창을 닫으면 영상도 멈춤
   $("#songPop").hidden = true;
 };
