@@ -53,7 +53,8 @@ function doPost(e) {
     if (d.type === 'album') return saveAlbum_(d, lock);
     if (!d.id || !d.name || !d.stationId || !d.image) return json_({ ok: false, error: 'missing' });
 
-    const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_LOG);
+    let sh = SpreadsheetApp.getActive().getSheetByName(SHEET_LOG);
+    if (!sh) { setup(); sh = SpreadsheetApp.getActive().getSheetByName(SHEET_LOG); }   // 처음 설정을 안 했어도 자동으로 만들기
     const isDup = () => sh.getRange('A:A').createTextFinder(String(d.id)).matchEntireCell(true).findNext();
 
     // 같은 제출이 재전송된 경우 중복 저장하지 않음

@@ -152,7 +152,7 @@ function renderHome() {
     </div>
     <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${CORE.length}" aria-valuenow="${n}"><i style="width:${(n / CORE.length) * 100}%"></i></div>
     <div class="meter-legend"><span>${n}/${CORE.length}곳</span><span>${C.SUCCESS_COUNT}곳 모두 완료하면 미션 성공</span></div>
-    ${pend ? `<div class="pending"><span>아직 전송되지 않은 기록이 ${pend}개 있어요.</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
+    ${pend ? `<div class="pending"><span>아직 전송되지 않은 기록이 ${pend}개 있어요.${lastSendError ? `<br><small class="muted">원인: ${esc(lastSendError)}</small>` : ""}</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
     <div class="grid">
       ${S.map((s, i) => {
         const d = state.stations[s.id]?.done;
@@ -582,6 +582,7 @@ function compress(file) {
 
 /* ---------- 전송 (큐 + 재시도) ---------- */
 let flushing = false, retryTimer = null, retryDelay = 8000;
+let lastSendError = "";
 async function flush(manual) {
   if (DEMO || flushing || !queue.length) return;
   flushing = true; clearTimeout(retryTimer);
@@ -598,7 +599,7 @@ async function flush(manual) {
       if (rec && rec.qid === item.id) { rec.sent = true; saveState(); }
       const el = $("#sendStatus");
       if (el && location.hash.slice(1) === item.stationId) { el.textContent = "선생님께 전송 완료!"; el.className = "status ok"; }
-    } catch (e) { failed = true; break; }
+    } catch (e) { failed = true; lastSendError = String(e && e.message || e).slice(0, 120); break; }
   }
   flushing = false;
   if (failed) {
