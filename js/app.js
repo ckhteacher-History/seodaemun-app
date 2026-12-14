@@ -17,7 +17,7 @@ const view = $("#view");
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 let state = read(KEY, { student: null, stations: {} });
-let queue = read(QKEY, []);
+let queue = read(QKEY, []).filter((q) => q.type === "album");   // 장소별 전송은 없앴어요. 마지막 앨범 제출만 보냄
 const saveState = () => write(KEY, state);
 const saveQueue = () => {
   if (!write(QKEY, queue)) toast("휴대폰 저장 공간이 부족해요. 전송이 끝날 때까지 이 화면을 닫지 마세요.");
@@ -152,7 +152,7 @@ function renderHome() {
     </div>
     <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${CORE.length}" aria-valuenow="${n}"><i style="width:${(n / CORE.length) * 100}%"></i></div>
     <div class="meter-legend"><span>${n}/${CORE.length}곳</span><span>${C.SUCCESS_COUNT}곳 모두 완료하면 미션 성공</span></div>
-    ${pend ? `<div class="pending"><span>아직 전송되지 않은 기록이 ${pend}개 있어요.${lastSendError ? `<br><small class="muted">원인: ${esc(lastSendError)}</small>` : ""}</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
+    ${pend ? `<div class="pending"><span>아직 선생님께 제출되지 않은 앨범이 있어요.${lastSendError ? `<br><small class="muted">원인: ${esc(lastSendError)}</small>` : ""}</span><button class="btn" type="button" id="retryBtn">다시 보내기</button></div>` : ""}
     <div class="grid">
       ${S.map((s, i) => {
         const d = state.stations[s.id]?.done;
@@ -399,13 +399,11 @@ function submit(s, rt) {
   };
   const before = doneCount();
   const wasBonus = !!s.bonus;
-  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photos[0].thumb, thumbs: rt.photos.map((p) => p.thumb), sent: offline(), at: item.clientTime, qid: item.id };
-  saveState();
-  if (!offline()) { queue.push(item); saveQueue(); }
+  state.stations[s.id] = { done: true, score: item.score, total: item.total, msg: item.message, thumb: rt.photos[0].thumb, thumbs: rt.photos.map((p) => p.thumb), at: item.clientTime };
+  saveState();   // 이 휴대폰에만 저장. 서버 전송은 마지막 앨범 제출 때 한 번만
   rt.fresh = true; rt.milestone = wasBonus ? "보너스 도장을 받았어요!" : milestoneText(before, doneCount());
   setStep(s, rt, "done");
   $("#meDone").textContent = doneCount();
-  if (!offline()) flush(true);
 }
 function milestoneText(a, b) {
   if (a < C.SUCCESS_COUNT && b >= C.SUCCESS_COUNT) return "미션 성공! 여덟 분을 모두 만났어요.";
@@ -414,13 +412,12 @@ function milestoneText(a, b) {
 
 function vDone(s, rt) {
   const rec = state.stations[s.id] || {};
-  const sent = rec.sent;
   view.innerHTML = `${head(s)}
     <div class="card finish">
       <span class="seal big ${rt.fresh ? "stamp" : ""}${s.bonus ? " gold" : ""}">${sealText(s)}</span>
       <blockquote><b>${esc(s.person)}</b>${fill(s.farewell, s)}</blockquote>
       ${rt.milestone ? `<p class="level ${s.bonus ? "gold" : doneCount() >= C.SUCCESS_COUNT ? "perfect" : ""}" style="margin:0 0 14px">${esc(rt.milestone)}</p>` : ""}
-      <p class="status ${sent ? "ok" : "wait"}" id="sendStatus">${isAdmin() ? "관리자 모드: 서버로 보내지 않았어요." : DEMO ? "테스트 모드: 이 휴대폰에만 저장했어요." : sent ? "선생님께 전송 완료!" : "전송 중이에요… 인터넷이 약하면 자동으로 다시 보내요."}</p>
+      <p class="status ok" id="sendStatus">${isAdmin() ? "관리자 모드: 서버로 보내지 않았어요." : doneCount() >= C.SUCCESS_COUNT ? "8곳을 모두 마쳤어요! '나의 기록증 보기'에서 앨범을 제출해 주세요." : "이 휴대폰에 저장했어요. 8곳을 모두 마치면 마지막에 한 번에 제출해요."}</p>
       ${(rec.thumbs || (rec.thumb ? [rec.thumb] : [])).map((t) => `<img class="done-photo" src="${t}" alt="내 인증샷">`).join("")}
       <div class="my-letter">${esc(rec.msg || "")}</div>
       <p class="small muted">퀴즈 ${(rec.score ?? 0) >= (rec.total ?? 1) ? "한 번에 정답!" : "다시 도전해서 정답!"}</p>
@@ -543,15 +540,17 @@ async function buildAlbum() {
   } catch (e) {}
   const sb = $("#albumSend"), stat = $("#albumStatus");
   sb.hidden = false;
-  if (state.albumSent) { sb.textContent = "앨범 다시 제출하기"; stat.textContent = DEMO ? "테스트 모드: 제출 기록이 이 휴대폰에만 남아요." : "선생님께 제출 완료!"; stat.className = "status ok"; }
+  if (state.albumSent) { sb.textContent = "앨범 다시 제출하기"; stat.textContent = DEMO ? "테스트 모드: 제출 기록이 이 휴대폰에만 남아요." : state.albumDone ? "선생님께 제출 완료!" : "제출하는 중이에요… 인터넷이 약하면 자동으로 다시 보내요."; stat.className = "status " + (DEMO || state.albumDone ? "ok" : "wait"); }
   sb.onclick = () => submitAlbum();
 }
 let albumData = "";
 function submitAlbum() {
   if (!albumData) return;
   const st = state.student;
-  const item = { type: "album", id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name, image: albumData.split(",")[1], mime: "image/jpeg", clientTime: nowText() };
-  state.albumSent = true; state.albumQid = item.id; saveState();
+  const records = CORE.map((s) => { const r = state.stations[s.id] || {}; return { place: s.place, person: s.person, done: !!r.done, score: r.score || 0, total: r.total || 0, message: r.msg || "" }; });
+  const item = { type: "album", id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name, records, image: albumData.split(",")[1], mime: "image/jpeg", clientTime: nowText() };
+  queue = queue.filter((q) => q.type !== "album"); saveQueue();   // 다시 제출하면 이전 것은 대신함
+  state.albumSent = true; state.albumDone = false; state.albumQid = item.id; saveState();
   const stat = $("#albumStatus");
   if (offline()) { stat.textContent = isAdmin() ? "관리자 모드: 실제로 제출하지는 않았어요." : "테스트 모드: 제출 기록이 이 휴대폰에만 남아요."; stat.className = "status ok"; return; }
   queue.push(item); saveQueue();
@@ -594,7 +593,7 @@ async function flush(manual) {
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || "server");
       queue.shift(); saveQueue();
-      if (item.type === "album") { const el2 = $("#albumStatus"); if (el2) { el2.textContent = "선생님께 제출 완료!"; el2.className = "status ok"; } continue; }
+      if (item.type === "album") { state.albumDone = true; saveState(); const el2 = $("#albumStatus"); if (el2) { el2.textContent = "선생님께 제출 완료!"; el2.className = "status ok"; } continue; }
       const rec = state.stations[item.stationId];
       if (rec && rec.qid === item.id) { rec.sent = true; saveState(); }
       const el = $("#sendStatus");
@@ -695,7 +694,7 @@ async function adminCompleteAll() {
 }
 function adminReset() {
   ask("진행 기록을 초기화할까요?", "관리자 모드는 그대로 두고, 8곳의 진행 기록만 지워요.", () => {
-    state.stations = {}; state.albumSent = false; saveState();
+    state.stations = {}; state.albumSent = false; state.albumDone = false; saveState();
     Object.keys(runtime).forEach((k) => delete runtime[k]);
     go("");
   });
