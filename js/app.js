@@ -630,6 +630,34 @@ $("#songClose").onclick = () => {
 };
 
 /* ---------- 사진 크게 보기 ---------- */
+/* ---------- 지도 ---------- */
+const MAP_SPOT = {   // 지도 위 번호/글씨와 우리 미션 장소 연결
+  hall: "① 전시관(보안과청사)", central: "② 중앙사", ward12: "② 중앙사 오른쪽, 태극기 건물", ward11: "③ 11옥사 (12옥사 뒤 비스듬한 건물)",
+  ward9: "가운데 '9옥사'", execution: "⑦ 사형장 (왼쪽 위 구석)", yard: "⑧ 격벽장 (추모비는 ⑥ 추모공간)", women: "⑩ 여옥사 (정문 왼쪽)"
+};
+let mapZoom = 0;   // 0 = 처음 열 때 화면 높이에 맞춤
+function setMapZoom(z) {
+  const sc = $("#mapScroll"), cx = (sc.scrollLeft + sc.clientWidth / 2) / sc.scrollWidth, cy = (sc.scrollTop + sc.clientHeight / 2) / sc.scrollHeight;
+  mapZoom = Math.max(1, Math.min(3, z));
+  $("#mapImg").style.width = mapZoom * 100 + "%";
+  sc.scrollLeft = cx * sc.scrollWidth - sc.clientWidth / 2; sc.scrollTop = cy * sc.scrollHeight - sc.clientHeight / 2;
+  $("#mapOut").disabled = mapZoom <= 1; $("#mapIn").disabled = mapZoom >= 3;
+}
+function openMap() {
+  $("#mapLegend").innerHTML = `<p class="small muted">지도는 손가락으로 밀어서 움직이고, ＋ − 로 크기를 바꿀 수 있어요. 지도의 번호는 박물관 추천 코스 번호예요. 우리 미션은 순서 없이 자유롭게 다니면 돼요.</p><ul>` +
+    S.map((s) => { const d = state.stations[s.id]?.done;
+      return `<li class="${d ? "done" : ""}"><b>${esc(s.place.split("(")[0])}</b><span>${esc(MAP_SPOT[s.id] || "")}</span><i>${d ? "완료" : ""}</i></li>`; }).join("") + `</ul>`;
+  $("#mapPop").hidden = false;
+  if (!mapZoom) {
+    const sc = $("#mapScroll"), im = $("#mapImg"), fit = () => {
+      const r = (im.naturalHeight / im.naturalWidth) || 0.58;
+      setMapZoom(Math.round((sc.clientHeight / (sc.clientWidth * r)) * 2) / 2);
+      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
+    };
+    im.complete ? fit() : (im.onload = fit);
+  } else setMapZoom(mapZoom);
+}
+
 function openLightbox(src, cap) {
   $("#lbImg").src = src;
   const c = $("#lbCap"); c.textContent = cap || ""; c.hidden = !cap;
@@ -698,6 +726,10 @@ document.addEventListener("click", (e) => {
   if (g) go(g.dataset.go);
 });
 $("#goHome").onclick = () => go("");
+$("#openMap").onclick = openMap;
+$("#mapClose").onclick = () => { $("#mapPop").hidden = true; };
+$("#mapIn").onclick = () => setMapZoom(mapZoom + 0.5);
+$("#mapOut").onclick = () => setMapZoom(mapZoom - 0.5);
 $("#goResult").onclick = () => go("result");
 $("#resetBtn").onclick = () => {
   if (queue.length) { toast("전송되지 않은 기록이 있어서 지금은 바꿀 수 없어요."); return; }

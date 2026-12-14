@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612111524">
+<link rel="stylesheet" href="css/style.css?v=202612150016">
 </head>
 <body>
 
@@ -18,6 +18,7 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text">서대문형무소에서 만난 사람들</span>
     </button>
+    <button class="map-btn" id="openMap" type="button" aria-label="서대문형무소 지도 보기">지도</button>
     <button class="me" id="goResult" type="button">
       <span id="meName"></span>
       <span class="me-count"><b id="meDone">0</b>/<span id="meTotal">8</span></span>
@@ -91,10 +92,20 @@
   </div>
 </div>
 
+<div class="map-pop" id="mapPop" role="dialog" aria-modal="true" aria-labelledby="mapTitle" hidden>
+  <div class="map-head">
+    <h2 id="mapTitle">서대문형무소 지도</h2>
+    <div class="map-zoom"><button type="button" id="mapOut" aria-label="작게">−</button><button type="button" id="mapIn" aria-label="크게">＋</button></div>
+    <button type="button" class="map-close" id="mapClose">닫기</button>
+  </div>
+  <div class="map-scroll" id="mapScroll"><img id="mapImg" src="images/map.jpg" alt="서대문형무소역사관 안내 지도"></div>
+  <div class="map-legend" id="mapLegend"></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/config.js?v=202612111524"></script>
-<script src="js/scenarios.js?v=202612111524"></script>
-<script src="js/app.js?v=202612111524"></script>
+<script src="js/config.js?v=202612150016"></script>
+<script src="js/scenarios.js?v=202612150016"></script>
+<script src="js/app.js?v=202612150016"></script>
 </body>
 </html>

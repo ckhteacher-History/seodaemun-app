@@ -31,7 +31,7 @@ h1,h2,h3{font-family:"Nanum Myeongjo",serif;font-weight:800;line-height:1.2;marg
 /* ---------- 상단 ---------- */
 .top{position:sticky;top:0;z-index:20;background:#1a0f0d;border-bottom:1px solid #4a1a12;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;max-width:720px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;padding:4px 0;cursor:pointer;text-align:left}
+.brand{min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;padding:4px 0;cursor:pointer;text-align:left}
 .brand-mark{width:18px;height:18px;flex:none;background:
   linear-gradient(#fff3 0 0) 0 33%/100% 2px no-repeat,
   linear-gradient(#fff3 0 0) 0 66%/100% 2px no-repeat,
@@ -324,3 +324,23 @@ a.btn[hidden]{display:none}
 .admin-pw{width:100%;min-height:50px;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper2);font-size:18px;letter-spacing:.2em;text-align:center}
 
 .rules li.must{color:#f3d38a}
+
+/* 지도 */
+.map-btn{flex:none;margin-left:auto;background:var(--brick);border:1px solid #c9705c;color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;min-height:36px;cursor:pointer}
+.map-pop{position:fixed;inset:0;z-index:85;background:#140b09;display:flex;flex-direction:column}
+.map-pop[hidden]{display:none}
+.map-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #3a2a26}
+.map-head h2{margin:0;font-size:17px;flex:1;font-family:"Nanum Myeongjo",serif}
+.map-zoom{display:flex;gap:6px}
+.map-zoom button,.map-close{background:#ffffff12;border:1px solid #5a4a46;color:#fff;border-radius:10px;min-width:40px;min-height:40px;font-size:18px;cursor:pointer}
+.map-zoom button:disabled{opacity:.35}
+.map-close{font-size:15px;padding:0 14px;background:var(--brick);border-color:#c9705c}
+.map-scroll{flex:1;min-height:0;overflow:auto;background:#f1ece2;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start}
+.map-scroll img{display:block;width:100%;max-width:none;flex:none;margin:auto 0}
+.map-legend{max-height:34dvh;overflow:auto;padding:10px 14px 16px;border-top:1px solid #3a2a26}
+.map-legend p{margin:0 0 8px}
+.map-legend ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.map-legend li{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;font-size:14px;padding:5px 8px;border-radius:8px;background:#ffffff08}
+.map-legend li span{color:#d8cfc8}
+.map-legend li i{font-style:normal;font-size:12px;color:#f3d38a}
+.map-legend li.done{opacity:.6}
