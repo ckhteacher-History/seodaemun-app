@@ -582,7 +582,7 @@ function compress(file) {
 
 /* ---------- 전송 (큐 + 재시도) ---------- */
 let flushing = false, retryTimer = null, retryDelay = 8000;
-let lastSendError = "";
+var lastSendError = "";
 async function flush(manual) {
   if (DEMO || flushing || !queue.length) return;
   flushing = true; clearTimeout(retryTimer);
