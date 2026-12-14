@@ -448,7 +448,7 @@ function renderResult() {
     ${n >= C.SUCCESS_COUNT ? `
     <section class="album card">
       <h2>나의 기록 앨범</h2>
-      <p class="small muted" style="margin:4px 0 12px">8곳에서 찍은 인증샷과 남긴 한마디를 한 장의 이미지로 모았어요.</p>
+      <p class="small muted" style="margin:4px 0 12px">8곳에서 찍은 인증샷과 남긴 한마디를 한 장의 이미지로 모았어요. 내 휴대폰에 저장해서 자유롭게 쓰세요. 「선생님께 앨범 제출하기」를 누르면 사진은 보내지 않고 <b>다 완료했다는 기록</b>만 선생님께 가요.</p>
       <div id="albumWrap" class="album-wrap"><p class="locked">앨범 이미지를 만드는 중이에요…</p></div>
       <div class="btns" style="margin-top:12px">
         <a class="btn" id="albumSave" download="서대문형무소_기록앨범.jpg" href="#" hidden>이미지 저장하기</a>
@@ -548,7 +548,7 @@ function submitAlbum() {
   if (!albumData) return;
   const st = state.student;
   const records = CORE.map((s) => { const r = state.stations[s.id] || {}; return { place: s.place, person: s.person, done: !!r.done, score: r.score || 0, total: r.total || 0, message: r.msg || "" }; });
-  const item = { type: "album", id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name, records, image: albumData.split(",")[1], mime: "image/jpeg", clientTime: nowText() };
+  const item = { type: "album", id: uid(), grade: C.GRADE, cls: st.cls, num: st.num, name: st.name, records, clientTime: nowText() };   // 사진은 보내지 않음: 완료 기록만
   queue = queue.filter((q) => q.type !== "album"); saveQueue();   // 다시 제출하면 이전 것은 대신함
   state.albumSent = true; state.albumDone = false; state.albumQid = item.id; saveState();
   const stat = $("#albumStatus");
