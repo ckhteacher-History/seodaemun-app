@@ -762,7 +762,28 @@ function showPoem() {
   };
 }
 
-render();
-showPoem();
+/* ---------- 카카오톡 안에서 열면 크롬/사파리로 다시 열기 ---------- */
+function kakaoEscape() {
+  if (!/KAKAOTALK/i.test(navigator.userAgent)) return false;
+  // 이미 카톡 안에서 장소를 하나라도 끝낸 학생은 기록을 잃지 않도록 그대로 진행
+  if (doneCount() > 0) return false;
+  const url = location.href.split("#")[0];
+  const open = () => { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url); };
+  view.innerHTML = `
+    <section class="card kakao-out">
+      <h2>크롬·사파리에서 열어 주세요</h2>
+      <p>카카오톡 안에서는 사진 찍기와 기록 저장이 잘 안 될 수 있어요.<br>휴대폰 기본 브라우저로 다시 여는 중이에요.</p>
+      <button class="btn" type="button" id="kakaoOpen">브라우저로 열기</button>
+      <p class="small muted" style="margin-top:14px">새 창이 열리면 이 카카오톡 창은 닫아도 돼요.<br>열리지 않으면 오른쪽 위 <b>⋮</b> 또는 <b>공유</b> 버튼에서 '다른 브라우저로 열기'를 눌러 주세요.</p>
+    </section>`;
+  $("#kakaoOpen").onclick = open;
+  setTimeout(open, 300);
+  return true;
+}
+
+if (!kakaoEscape()) {
+  render();
+  showPoem();
+}
 flush(false);
 }

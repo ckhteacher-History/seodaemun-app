@@ -344,3 +344,7 @@ a.btn[hidden]{display:none}
 .map-legend li span{color:#d8cfc8}
 .map-legend li i{font-style:normal;font-size:12px;color:#f3d38a}
 .map-legend li.done{opacity:.6}
+
+.kakao-out{text-align:center;margin-top:24px}
+.kakao-out h2{margin:0 0 10px}
+.kakao-out p{line-height:1.6}
